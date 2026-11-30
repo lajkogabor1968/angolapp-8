@@ -121,13 +121,14 @@ function chooseNav(parent, names, selected, action) {
     b.setAttribute('aria-current',String(i===selected));parent.append(b);
   });
 }
+function bookLessonFinder(){const root=el('tabs');const old=document.getElementById('bookLessonFinder');if(old)old.remove();const d=node('details');d.id='bookLessonFinder';d.style.cssText='margin:.7rem 0;padding:.7rem;border:1px solid currentColor;border-radius:10px';d.append(node('summary','📘 Tankönyvi leckék és kapcsolódó feladatok'));const label=node('label','Keresés leckecím, leckekód vagy nyelvtan szerint');const input=node('input');input.type='search';input.placeholder='Pl. 1b, future, hello';input.style.cssText='display:block;width:100%;padding:.6rem;font:inherit';label.append(input);const out=node('div'),status=node('p');status.setAttribute('role','status');d.append(label,status,out);root.before(d);const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();function draw(){out.replaceChildren();let q=norm(input.value),n=0;lessons.forEach((l,i)=>{const grammar=Array.isArray(l.grammar)?l.grammar.map(x=>Array.isArray(x)?x[0]:x.title||x.topic||'').join(' '):'';if(q&&!norm(l.id+' '+l.title+' '+(l.theme||'')+' '+grammar).includes(q))return;n++;const card=node('details');card.append(node('summary',l.title+(unit===i?' · aktuális':'')),node('p','Ajánlott a tankönyv '+l.id+' leckéjének feldolgozásakor vagy utána. Válaszd ki a gyakorlandó készséget.'));for(const j of [0,1,2,3,4,5,6,7])card.append(button(sections[j],()=>{unit=i;tab=j;save('lesson',current().id);activate()}));out.append(card)});if(!q||norm('1d future mondatalkotás unit 1 operation future játék').includes(q)){const card=node('details');card.append(node('summary','1D és Module 1 zárójáték'),node('p','1D gyakorlása a Module 1 leckéi után; zárójáték a teljes modul feldolgozása után.'));for(const [title,href] of [['1D mondatalkotás','1d-future.html'],['Operation Future','unit1-operation-future.html']]){const a=node('a',title);a.href=href;a.style.display='block';card.append(a)}out.append(card);n++;}status.textContent=n+' találat'}input.oninput=draw;draw();}
 function activate() {
   stopAudio();round=null;content.replaceChildren();
   document.body.classList.toggle('sni',level==='sni');el('level').value=level;
   chooseNav(el('chapters'),lessons.map((l,i)=>i?l.title:'Hello · Ismétlés'),unit,i=>{
     unit=i;tab=0;save('lesson',current().id);activate();
   });
-  sectionNav();
+  sectionNav();bookLessonFinder();
   el('lesson').textContent=tab===8?'Egyéni gyakorlás':current().title;
   el('theme').textContent=tab===8?'':current().theme;
   if(tab===0) reading();
