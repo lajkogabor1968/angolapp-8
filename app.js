@@ -144,7 +144,7 @@ function readingRows(parent,group) {
   parent.append(bar,list);
   rows.forEach(([en,hu,phon],i)=>{
     const r=node('div',undefined,'row audio-row'),words=node('div');
-    words.append(english('p',en,'en'),node('p',hu,'translation'),node('p',phon,'phon'));
+    words.append(english('p',en,'en'),node('p','Magyarul: '+hu,'translation'),node('p','Kiejtés: '+phon,'phon'));
     r.append(words,listenButton(group,i,i,'▶','Felolvasás: '+en));
     list.append(r);
   });
@@ -207,7 +207,7 @@ function flashcards(){
     if(!reverse)card.append(listenButton('vocab',i,i,'▶ Meghallgatás','Szó meghallgatása',lesson.id),speedSwitch());
     const reveal=button('Mutasd a megoldást',()=>{
       reveal.remove();
-      card.append(reverse?english('p',en,'question'):node('p',hu,'question'),node('p',phon,'phon'));
+      card.append(reverse?english('p',en,'question'):node('p',hu,'question'),node('p','Kiejtés: '+phon,'phon'));
       if(reverse)card.append(listenButton('vocab',i,i,'▶ Meghallgatás','Szó meghallgatása',lesson.id),speedSwitch());
       const bar=node('div',undefined,'actions');
       function next(ok){learned[key]=ok;hard[key]=!ok;save('learned',learned);save('vocabDifficult',hard);if(ok)known++;index++;draw();}
@@ -239,12 +239,16 @@ function vocabulary() {
     words.append(mark);r.append(words,listenButton('vocab',i,i,'▶','Felolvasás: '+en));content.append(r);rows.push({row:r,key,text:(en+' '+hu).toLocaleLowerCase('hu')});
   });refresh();
 }
+const grammarPronunciation={"I play football every day.":"Áj pléj futbol evri déj.","She is reading now.":"Sí iz ríding náu.","We went to the cinema yesterday.":"Ví vent tö dö szinömö jesztödéj.","Tom is taller than Ben.":"Tom iz tólö den Ben.","I get up at seven on Monday.":"Áj get ap et szevön on mandéj.","Where were you yesterday? I was at home.":"Veö vör jú jesztödéj? Áj voz et hóum.","This film is not as exciting as the book.":"Disz film iz not ez ikszájting ez dö buk.","I am going to recycle these bottles.":"Áj em góuing tö riszájkl díz botlz.","Is she going to come? No, she isn’t.":"Iz sí góuing tö kam? Nóu, sí izönt.","People will use flying cars.":"Pípl vil júz flájing káz.","I think it will rain. I promise I’ll call. I’ll carry your bag.":"Áj think it vil réjn. Áj promisz ájl kól. Ájl keri jó beg.","In a few years from now, things may change.":"In ö fjú jíöz from náu, thingz méj cséjndzs.","I am going to visit Grandma. / I’ll help you.":"Áj em góuing tö vizit grendmá. / Ájl help jú.","These bags are heavy. I’ll help you.":"Díz begz á hevi. Ájl help jú.","There is no soil, so we cannot grow vegetables.":"Deör iz nóu szojl, szóu ví kenot gróu vedzstöblz."};
 function grammar() {
-  content.append(node('h3','Nyelvtan'));
+  content.append(node('h3','Nyelvtan'),speedSwitch());
   current().grammar.forEach(([title,en,hu,rule],i)=>{
     const d=detail(title,content);
     d.open=i===0;
-    d.append(node('p',rule),english('p',en,'en'),node('p',hu),listenButton('grammar',i,i,'▶ Kiejtés meghallgatása','Kiejtés: '+en));
+    d.append(node('p',rule),english('p',en,'en'),node('p','Magyarul: '+hu));
+    const phon=current().grammar[i][4]||grammarPronunciation[en];
+    if(phon)d.append(node('p','Kiejtés: '+phon,'phon'));
+    d.append(listenButton('grammar',i,i,'▶ Kiejtés meghallgatása','Emma hangja: '+en));
   });
 }
 function shuffled(xs) {
