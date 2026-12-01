@@ -35,6 +35,7 @@ function detail(label, parent) {
 }
 function stopAudio() {
   playback++;
+  if(neuralPlayer){neuralPlayer.onended=null;neuralPlayer.onerror=null;neuralPlayer.pause();neuralPlayer=null;}
   if (activeAudio) {
     activeAudio.textContent = activeAudio.dataset.idle;
     activeAudio.setAttribute('aria-label',activeAudio.dataset.label);
@@ -43,39 +44,28 @@ function stopAudio() {
   if (source) { source.onended = null; try { source.stop(); } catch {} source = null; }
   el('soundStatus').textContent = '';
 }
-async function play(trigger, group, from, to, id) {
-  const same = activeAudio === trigger;
-  stopAudio();
-  if (same) return;
-  activeAudio = trigger;
-  trigger.textContent = trigger.dataset.idle === '▶' ? '■' : '■ Leállítás';
-  trigger.setAttribute('aria-label','Leállítás');
-  const token = playback;
-  const track = slow ? id + '-slow' : id;
-  const index = (slow ? slowIndex : audioIndex)[id];
-  try {
-    context ||= new (window.AudioContext || window.webkitAudioContext)();
-    await context.resume();
-    if (!buffers.has(track)) {
-      const pending = fetch('audio/'+track+'.mp3').then(r => {
-        if (!r.ok) throw Error(); return r.arrayBuffer();
-      }).then(b => context.decodeAudioData(b)).catch(e => {buffers.delete(track);throw e;});
-      buffers.set(track,pending);
-    }
-    const buffer = await buffers.get(track);
-    if (token !== playback) return;
-    const [start] = index[group+from];
-    const [end, tail] = index[group+to];
-    source = context.createBufferSource();
-    source.buffer = buffer;
-    source.connect(context.destination);
-    source.onended = () => { if (token === playback) stopAudio(); };
-    source.start(0, start, end + tail - start);
-  } catch {
-    if (token !== playback) return;
-    stopAudio();
-    el('soundStatus').textContent='A hang nem indult el. Próbáld újra!';
-  }
+let neuralPlayer=null;
+function play(trigger,group,from,to,id) {
+ const same=activeAudio===trigger;stopAudio();if(same)return;
+ activeAudio=trigger;trigger.textContent=trigger.dataset.idle==='▶'?'■':'■ Leállítás';trigger.setAttribute('aria-label','Leállítás');
+ const token=playback,lesson=lessons.find(l=>l.id===id);
+ if(!lesson){stopAudio();return}
+ const whole=['reading','short'].includes(group)&&from===0&&to===lesson[group].length-1;
+ let i=from;
+ function next(){
+  if(token!==playback)return;
+  if(i>to){stopAudio();return}
+  const path=id+'/'+group+(whole?'full':i)+'.mp3';
+  const urls=['audio/neural-v1/'+path,'https://raw.githubusercontent.com/lajkogabor1968/angolapp-8/main/audio/neural-v1/'+path];let attempt=0;
+  function open(){
+   if(token!==playback)return;
+   if(attempt>=urls.length){stopAudio();el('soundStatus').textContent='Az Emma hangfájl még nem érhető el. Használd a szöveges kiejtést.';return}
+   const audio=new Audio(urls[attempt++]);neuralPlayer=audio;audio.playbackRate=slow?.78:1;let handled=false;
+   const fail=()=>{if(handled||token!==playback||neuralPlayer!==audio)return;handled=true;audio.pause();open()};
+   audio.onended=()=>{if(handled||token!==playback)return;handled=true;i=whole?to+1:i+1;next()};
+   audio.onerror=fail;audio.play().catch(fail);
+  }open();
+ }next();
 }
 function listenButton(group, from, to, caption, label, id=current().id) {
   const b=button(caption,()=>play(b,group,from,to,id),'listen');
@@ -149,7 +139,7 @@ function readingRows(parent,group) {
     help.setAttribute('aria-pressed',String(visible));
     list.classList.toggle('with-help',visible);
   }
-  setHelp(level!=='normal');
+  setHelp(true);
   bar.append(main,help);
   parent.append(bar,list);
   rows.forEach(([en,hu,phon],i)=>{
@@ -254,7 +244,7 @@ function grammar() {
   current().grammar.forEach(([title,en,hu,rule],i)=>{
     const d=detail(title,content);
     d.open=i===0;
-    d.append(node('p',rule),english('p',en,'en'),node('p',hu));
+    d.append(node('p',rule),english('p',en,'en'),node('p',hu),listenButton('grammar',i,i,'▶ Kiejtés meghallgatása','Kiejtés: '+en));
   });
 }
 function shuffled(xs) {
