@@ -11,7 +11,9 @@ function save(key, value) {
   try { localStorage.setItem('angolapp8.' + key, JSON.stringify(value)); } catch {}
 }
 let unit = Math.max(0, lessons.findIndex(l => l.id === load('lesson','hello')));
-let level = load('level','normal');
+function readLearningMode(){try{return sessionStorage.getItem('angolapp8.learningMode')||'normal'}catch{return 'normal'}}
+function persistLearningMode(m){try{sessionStorage.setItem('angolapp8.learningMode',m)}catch{}}
+let level = readLearningMode();
 if (!['normal','btmn','sni'].includes(level)) level = 'normal';
 let tab = 0, round, context, source, playback = 0;
 const buffers = new Map();
@@ -114,7 +116,7 @@ function chooseNav(parent, names, selected, action) {
 function bookLessonFinder(){const root=el('tabs');const old=document.getElementById('bookLessonFinder');if(old)old.remove();const d=node('details');d.id='bookLessonFinder';d.style.cssText='margin:.7rem 0;padding:.7rem;border:1px solid currentColor;border-radius:10px';d.append(node('summary','📘 Tankönyvi leckék és kapcsolódó feladatok'));const label=node('label','Keresés leckecím, leckekód vagy nyelvtan szerint');const input=node('input');input.type='search';input.placeholder='Pl. 1b, future, hello';input.style.cssText='display:block;width:100%;padding:.6rem;font:inherit';label.append(input);const out=node('div'),status=node('p');status.setAttribute('role','status');d.append(label,status,out);root.before(d);const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();function draw(){out.replaceChildren();let q=norm(input.value),n=0;lessons.forEach((l,i)=>{const grammar=Array.isArray(l.grammar)?l.grammar.map(x=>Array.isArray(x)?x[0]:x.title||x.topic||'').join(' '):'';if(q&&!norm(l.id+' '+l.title+' '+(l.theme||'')+' '+grammar).includes(q))return;n++;const card=node('details');card.append(node('summary',l.title+(unit===i?' · aktuális':'')),node('p','Ajánlott a tankönyv '+l.id+' leckéjének feldolgozásakor vagy utána. Válaszd ki a gyakorlandó készséget.'));const share=node('a','Megosztható leckelink');share.href='?lecke='+encodeURIComponent(l.id)+'&mode='+encodeURIComponent(level);share.style.display='block';card.append(share);for(const j of [0,1,2,3,4,5,6,7]){const task=node('a',sections[j]);task.href='?lecke='+encodeURIComponent(l.id)+'&feladat='+j+'&mode='+encodeURIComponent(level);task.style.cssText='display:inline-block;padding:.5rem;margin:.15rem;border:1px solid currentColor;border-radius:8px';task.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();history.replaceState(null,'',task.href);unit=i;tab=j;save('lesson',current().id);activate()};card.append(task)}out.append(card)});if(!q||norm('1d future mondatalkotás unit 1 operation future játék').includes(q)){const card=node('details');card.append(node('summary','1D és Module 1 zárójáték'),node('p','1D gyakorlása a Module 1 leckéi után; zárójáték a teljes modul feldolgozása után.'));for(const [title,href] of [['1D mondatalkotás','1d-future.html'],['Operation Future','unit1-operation-future.html']]){const a=node('a',title);a.href=href;a.style.display='block';card.append(a)}out.append(card);n++;}status.textContent=n+' találat'}input.oninput=draw;draw();}
 function activate() {
   stopAudio();round=null;content.replaceChildren();
-  document.body.classList.toggle('sni',level==='sni');el('level').value=level;
+  document.body.classList.toggle('sni',level==='sni');el('level').value=level;const ms=document.getElementById('mode-help');if(ms)ms.textContent={sni:'SNI: apró lépések, sok magyarázat, ismételhető körök.',btmn:'BTMN: fokozatos nehezítés, kérhető segítség.',normal:'Normál: önálló gyakorlás.'}[level];
   chooseNav(el('chapters'),lessons.map((l,i)=>i?l.title:'Hello · Ismétlés'),unit,i=>{
     unit=i;tab=0;save('lesson',current().id);activate();
   });
@@ -122,7 +124,7 @@ function activate() {
   el('lesson').textContent=tab===8?'Egyéni gyakorlás':current().title;
   el('theme').textContent=tab===8?'':current().theme;
   if(tab===0) reading();
-  else if(tab===1) vocabulary();
+  else if(tab===1) {vocabulary();if(level!=='normal')developmentalPractice();}
   else if(tab===2) grammar();
   else if(tab===8)customSetup();
   else introduction();
@@ -240,12 +242,13 @@ function vocabulary() {
   });refresh();
 }
 const grammarPronunciation={"I play football every day.":"Áj pléj futbol evri déj.","She is reading now.":"Sí iz ríding náu.","We went to the cinema yesterday.":"Ví vent tö dö szinömö jesztödéj.","Tom is taller than Ben.":"Tom iz tólö den Ben.","I get up at seven on Monday.":"Áj get ap et szevön on mandéj.","Where were you yesterday? I was at home.":"Veö vör jú jesztödéj? Áj voz et hóum.","This film is not as exciting as the book.":"Disz film iz not ez ikszájting ez dö buk.","I am going to recycle these bottles.":"Áj em góuing tö riszájkl díz botlz.","Is she going to come? No, she isn’t.":"Iz sí góuing tö kam? Nóu, sí izönt.","People will use flying cars.":"Pípl vil júz flájing káz.","I think it will rain. I promise I’ll call. I’ll carry your bag.":"Áj think it vil réjn. Áj promisz ájl kól. Ájl keri jó beg.","In a few years from now, things may change.":"In ö fjú jíöz from náu, thingz méj cséjndzs.","I am going to visit Grandma. / I’ll help you.":"Áj em góuing tö vizit grendmá. / Ájl help jú.","These bags are heavy. I’ll help you.":"Díz begz á hevi. Ájl help jú.","There is no soil, so we cannot grow vegetables.":"Deör iz nóu szojl, szóu ví kenot gróu vedzstöblz."};
+function developmentalPractice(){content.append(node('h3','Fejlesztő gyakorlás'),node('p',level==='sni'?'Egy rövid kérdés, két válasz. Bármennyiszer ismételhetsz.':'Fokozatos gyakorlás, kérhető segítséggel.','note'));for(const [kind,title] of [['enhu','Angol → magyar'],['huen','Magyar → angol'],['listen','Hallás utáni felismerés'],['mixed','Vegyes ismétlés']])content.append(button(title,()=>{vocabMode=kind;startRound(wordRound(kind))}));}
 function grammar() {
   content.append(node('h3','Nyelvtan'),speedSwitch());
   current().grammar.forEach(([title,en,hu,rule],i)=>{
     const d=detail(title,content);
-    d.open=i===0;
-    d.append(node('p',rule),english('p',en,'en'),node('p','Magyarul: '+hu));
+    d.open=level==='sni'||i===0;
+    if(level!=='normal')d.append(node('p','1. Olvasd el a szabályt. 2. Nézd meg a példát. 3. Hallgasd meg, és mondd utána.','note'));d.append(node('p',rule),english('p',en,'en'),node('p','Magyarul: '+hu));
     const phon=current().grammar[i][4]||grammarPronunciation[en];
     if(phon)d.append(node('p','Kiejtés: '+phon,'phon'));
     d.append(listenButton('grammar',i,i,'▶ Kiejtés meghallgatása','Emma hangja: '+en));
@@ -378,7 +381,7 @@ function show() {
     });
   }
 
-  const label=node('p',q.prompt,'question');label.id='taskPrompt';content.append(label);
+  const label=node('p',q.prompt,'question');label.id='taskPrompt';content.append(label);if(level!=='normal'){const h=level==='sni'?content:detail('Hogyan kezdjem?',content);h.append(node('p',q.options?'Olvasd el a kérdést. Nézd meg a válaszokat. Koppints a helyesre.':'Írd be a hiányzó választ, majd nyomd meg az Ellenőrzés gombot.','note'));if(q.hint)h.append(node('p',q.hint,'note'));}
   if(q.audio!==undefined){
     const bar=node('div',undefined,'reader-tools');
     bar.append(listenButton('listen',q.audio,q.audio,'▶ Meghallgatás','Hangrészlet meghallgatása',q.lessonId),speedSwitch());
@@ -397,7 +400,7 @@ function show() {
     if(!correct&&!revealed) {
       if(round.attempts++===0){round.missed.push(q);if(q.wordKey){const hard=difficultWords();hard[q.wordKey]=true;save('vocabDifficult',hard);}}
       feedback.className='retry';feedback.textContent='Még nem pontos. Próbáld újra!';
-      if(!actions.childElementCount)actions.append(button('Megoldás mutatása',()=>done(false,true)));
+      if(!actions.childElementCount)actions.append(button('Segítség – helyes válasz megmutatása',()=>{feedback.textContent='Minta: '+q.answer+' · Most te add meg a helyes választ!';if(input)input.focus()}));
       if(input)input.focus();
       return;
     }
@@ -422,7 +425,7 @@ function show() {
     input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!completed){e.preventDefault();check();}});
     box.append(input);
     if(level==='sni' && q.hint)box.append(node('p',q.hint,'note'));
-    if(level==='btmn')detail('Kérek segítséget',box).append(node('p',q.hint));
+    if(level==='btmn'&&q.hint)detail('Kérek segítséget',box).append(node('p',q.hint));
     box.append(button('Ellenőrzés',check,'primary'));
   }
 }
@@ -445,10 +448,10 @@ function finish() {
   if(tab===1){bar.append(button('Vissza a szókincshez',activate));if(vocabMode==='hard'&&!wordRound().length){bar.append(button('Új vegyes szóteszt',()=>{vocabMode='mixed';startRound(wordRound());}));return;}}
   bar.append(button('Új kör',()=>startRound(questions())),button('Vissza a leckéhez',()=>{tab=0;activate();}));
 }
-el('level').addEventListener('change',e=>{level=e.target.value;save('level',level);activate();});
+el('level').addEventListener('change',e=>{level=e.target.value;persistLearningMode(level);activate();});
 const directParams=new URLSearchParams(location.search);
 const directUnit=lessons.findIndex(l=>l.id===directParams.get('lecke'));
 if(directUnit>=0){unit=directUnit;const requestedTab=Number(directParams.get('feladat'));if(Number.isInteger(requestedTab)&&[0,1,2,3,4,5,6,7].includes(requestedTab))tab=requestedTab;}
-if(['normal','btmn','sni'].includes(directParams.get('mode')))level=directParams.get('mode');
+if(['normal','btmn','sni'].includes(directParams.get('mode'))){level=directParams.get('mode');persistLearningMode(level);const u=new URL(location.href);u.searchParams.delete('mode');history.replaceState(null,'',u.href);}
 activate();
 
