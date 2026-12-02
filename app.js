@@ -367,6 +367,7 @@ function introduction() {
   }
   content.append(button('Kezdés · '+items.length+' feladat',()=>startRound(items),'primary'));
 }
+function advanceRound(r){if(r.closed||!r.solved||r.index>=r.items.length)return false;r.index++;r.attempts=0;r.solved=false;return true;}
 function roundEvaluation(r){const max=r.items.length,done=Math.min(max,r.index+(r.solved?1:0)),pct=max?100*r.first/max:0;const bounds=r.bounds||[0,40,60,75,90];let grade=1;for(let i=1;i<bounds.length;i++)if(pct>=bounds[i])grade=i+1;return {max,done,pct,grade,reason:'Elérte a '+bounds[grade-1]+'%-os határt'+(grade<5?', a következő jegyhez '+bounds[grade]+'% kell.':'.')};}
 function roundStatus(r){const e=roundEvaluation(r);return 'Pont: '+r.first+'/'+e.max+' · '+e.pct.toFixed(1)+'% · Teljesítve: '+e.done+'/'+e.max+ ' ('+(e.max?Math.round(100*e.done/e.max):0)+'%) · Jegyjavaslat: '+e.grade+' ('+e.reason+') · Oldalelhagyás: '+(r.leaves||0);}
 const roundKey=()=> 'angolapp8.round.v1.'+current().id+'.'+tab+'.'+level;
@@ -430,7 +431,7 @@ function show() {
     feedback.textContent=(correct?(round.attempts?'Sikerült javítanod! ':'Helyes! '):'Megoldás: ')+q.answer;
     if(q.transcript)feedback.append(english('p',q.transcript));
     if(q.wordKey){feedback.append(node('p',q.wordEn+' – '+q.wordHu),listenButton('vocab',q.wordIndex,q.wordIndex,'▶ Kiejtés','Szó kiejtése',q.lessonId));}
-    actions.replaceChildren(button(round.index+1===total?'Eredmény':'Tovább',()=>{round.index++;round.attempts=0;round.solved=false;saveRound();show();},'primary'));
+    actions.replaceChildren(button(round.index+1===total?'Eredmény':'Tovább',()=>{if(!advanceRound(round))return;saveRound();show();},'primary'));
     actions.firstChild.focus({preventScroll:true});
   }
   if(q.options) {
@@ -445,7 +446,7 @@ function show() {
     if(level==='btmn'&&q.hint)detail('Kérek segítséget',box).append(node('p',q.hint));
     box.append(button('Ellenőrzés',check,'primary'));
   }
-  if(round.solved){box.querySelectorAll('button,input').forEach(b=>b.disabled=true);feedback.textContent='Helyes megoldás: '+q.answer;actions.replaceChildren(button(round.index+1===total?'Eredmény':'Tovább',()=>{round.index++;round.attempts=0;round.solved=false;saveRound();show()},'primary'));meter.value=round.index+1;}
+  if(round.solved){box.querySelectorAll('button,input').forEach(b=>b.disabled=true);feedback.textContent='Helyes megoldás: '+q.answer;actions.replaceChildren(button(round.index+1===total?'Eredmény':'Tovább',()=>{if(!advanceRound(round))return;saveRound();show()},'primary'));meter.value=round.index+1;}
 }
 function finish() {
   const total=round.items.length,pct=total?Math.round(round.first/total*100):0;
@@ -461,7 +462,7 @@ function finish() {
     save('best',best);
     content.append(node('p','Ezen az eszközön a legjobbad: '+best[key]+'%','note'));
   }
-  if(!round.review&&!round.closed&&round.index>=total&&round.first/total>=.75){
+  if(!round.review&&roundEvaluation(round).done===total&&round.first/total>=.75){
     const extra=detail('Extra – önálló kommunikáció (0–4 külön pont)',content);extra.open=true;
     extra.append(node('p','Írj négy összefüggő angol mondatot a lecke témájához kapcsolódó új élethelyzetről. Legyen benne kérdés, válasz és indoklás. Használj legalább két tanult kifejezést.'),node('p','Tanári kézi értékelés: 1 pont érthető helyzet, 1 pont kérdés és válasz, 1 pont indoklás, 1 pont két helyesen használt tanult kifejezés. Az alapjegy változatlan.'));
     const a=node('textarea');a.value=round.extraAnswer||'';const m=node('select');for(let i=0;i<=4;i++){const o=node('option',String(i));o.value=String(i);m.append(o)}m.value=String(round.extraMark||0);const status=node('p','Extra: '+m.value+'/4 – helyi, nem hitelesített tanári pont');
