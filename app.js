@@ -1,6 +1,6 @@
 'use strict';
 const el = id => document.getElementById(id);
-const sections = ['Olvasmány','Szókincs','Nyelvtan','Reading','Listening','Writing','Gyakorlás','Lecketeszt','Saját teszt'];
+const sections = ['Olvasmány','Szókincs','Nyelvtan','Reading','Listening','Writing','Gyakorlás','Lecketeszt','Saját teszt','Munkafüzet'];
 let slow = load('slow', false);
 let activeAudio = null;
 function load(key, fallback) {
@@ -104,7 +104,7 @@ function sectionNav() {
   select.value=tab>=3 && tab<=6 ? String(tab) : '';
   select.classList.toggle('selected',select.value!=='');
   select.addEventListener('change',()=>go(Number(select.value)));
-  nav.append(select); addTab(7); addTab(8);
+  nav.append(select); addTab(7); addTab(8); if(wb8Data[current().id])addTab(9);
 }
 function chooseNav(parent, names, selected, action) {
   parent.replaceChildren();
@@ -127,6 +127,7 @@ function activate() {
   else if(tab===1) {vocabulary();if(level!=='normal')developmentalPractice();}
   else if(tab===2) grammar();
   else if(tab===8)customSetup();
+  else if(tab===9)wb8Home();
   else introduction();
 }
 function readingRows(parent,group) {
@@ -334,6 +335,7 @@ function customSetup() {
 function questions() {
   if(tab===1)return wordRound();
   if(tab===8)return customItems();
+  if(tab===9)return wb8Items();
   const l=current(), easy=level==='sni', mid=level==='btmn';
   const comprehension=l.readQs.slice(0,easy?2:4).map(row=>choices(row,{read:true}));
   const listening=l.listen.slice(0,easy?2:3).map(([script,...row],i)=>choices(row,{audio:i,transcript:script}));
@@ -445,13 +447,14 @@ function finish() {
   const bar=node('div',undefined,'actions');content.append(bar);
   if(round.missed.length)bar.append(button('Hibás feladatok újra ('+round.missed.length+')',()=>startRound(round.missed.slice(),true),'primary'));
   if(tab===8)bar.append(button('Összeállítás módosítása',activate));
+  if(tab===9)bar.append(button('Vissza a munkafüzethez',activate));
   if(tab===1){bar.append(button('Vissza a szókincshez',activate));if(vocabMode==='hard'&&!wordRound().length){bar.append(button('Új vegyes szóteszt',()=>{vocabMode='mixed';startRound(wordRound());}));return;}}
   bar.append(button('Új kör',()=>startRound(questions())),button('Vissza a leckéhez',()=>{tab=0;activate();}));
 }
 el('level').addEventListener('change',e=>{level=e.target.value;persistLearningMode(level);activate();});
 const directParams=new URLSearchParams(location.search);
 const directUnit=lessons.findIndex(l=>l.id===directParams.get('lecke'));
-if(directUnit>=0){unit=directUnit;const requestedTab=Number(directParams.get('feladat'));if(Number.isInteger(requestedTab)&&[0,1,2,3,4,5,6,7].includes(requestedTab))tab=requestedTab;}
+if(directUnit>=0){unit=directUnit;const requestedTab=Number(directParams.get('feladat'));if(Number.isInteger(requestedTab)&&[0,1,2,3,4,5,6,7,9].includes(requestedTab))tab=requestedTab;}
 if(['normal','btmn','sni'].includes(directParams.get('mode'))){level=directParams.get('mode');persistLearningMode(level);const u=new URL(location.href);u.searchParams.delete('mode');history.replaceState(null,'',u.href);}
 activate();
 
