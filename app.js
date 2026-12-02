@@ -130,7 +130,8 @@ function activate() {
   else if(tab===8)customSetup();
   else if(tab===9)wb8Home();
   else introduction();
-  const saved=restoreRound();if(saved&&!saved.closed&&saved.index<saved.items.length)content.prepend(button('Korábbi kör folytatása',()=>{round=saved;show()},'primary'));
+  const saved=restoreRound();if(saved)content.prepend(button(saved.closed||saved.index>=saved.items.length?'Korábbi eredmény megnyitása':'Korábbi kör folytatása',()=>{round=saved;show()},'primary'));
+  const settings=detail('Tanári ponthatárok – helyi beállítás',content);const field=node('input');field.value=teacherBounds().slice(1).join(',');field.setAttribute('aria-label','Ponthatárok százalékban');settings.append(field,button('Mentés a következő körhöz',()=>{const a=[0,...field.value.split(',').map(x=>x.trim()?Number(x):NaN)];if(!validBounds(a)){alert('Négy növekvő százalékértéket adj meg.');return}save('classworkBounds',a);alert('Mentve a következő körhöz.')}));
 }
 function readingRows(parent,group) {
   const rows=current()[group];
@@ -366,14 +367,19 @@ function introduction() {
   }
   content.append(button('Kezdés · '+items.length+' feladat',()=>startRound(items),'primary'));
 }
-function roundEvaluation(r){const max=r.items.length,done=Math.min(max,r.index+(r.solved?1:0)),pct=max?100*r.first/max:0;const bounds=[0,40,60,75,90];let grade=1;for(let i=1;i<bounds.length;i++)if(pct>=bounds[i])grade=i+1;return {max,done,pct,grade,reason:'Elérte a '+bounds[grade-1]+'%-os határt'+(grade<5?', a következő jegyhez '+bounds[grade]+'% kell.':'.')};}
-function roundStatus(r){const e=roundEvaluation(r);return 'Pont: '+r.first+'/'+e.max+' · '+e.pct.toFixed(1)+'% · Teljesítve: '+e.done+'/'+e.max+' · Jegyjavaslat: '+e.grade+' ('+e.reason+') · Oldalelhagyás: '+(r.leaves||0);}
+function roundEvaluation(r){const max=r.items.length,done=Math.min(max,r.index+(r.solved?1:0)),pct=max?100*r.first/max:0;const bounds=r.bounds||[0,40,60,75,90];let grade=1;for(let i=1;i<bounds.length;i++)if(pct>=bounds[i])grade=i+1;return {max,done,pct,grade,reason:'Elérte a '+bounds[grade-1]+'%-os határt'+(grade<5?', a következő jegyhez '+bounds[grade]+'% kell.':'.')};}
+function roundStatus(r){const e=roundEvaluation(r);return 'Pont: '+r.first+'/'+e.max+' · '+e.pct.toFixed(1)+'% · Teljesítve: '+e.done+'/'+e.max+ ' ('+(e.max?Math.round(100*e.done/e.max):0)+'%) · Jegyjavaslat: '+e.grade+' ('+e.reason+') · Oldalelhagyás: '+(r.leaves||0);}
 const roundKey=()=> 'angolapp8.round.v1.'+current().id+'.'+tab+'.'+level;
 function saveRound(){if(round&&round.key)try{sessionStorage.setItem(round.key,JSON.stringify(round))}catch{}}
 function restoreRound(){try{const r=JSON.parse(sessionStorage.getItem(roundKey()));return r&&r.key===roundKey()&&Array.isArray(r.items)&&r.items.length&&Number.isInteger(r.index)&&r.index>=0&&r.index<=r.items.length?r:null}catch{return null}}
 document.addEventListener('visibilitychange',()=>{if(round&&!round.closed&&round.index<round.items.length&&document.hidden){round.leaves=(round.leaves||0)+1;saveRound();const p=el('round-live');if(p)p.textContent=roundStatus(round)}});
+function validBounds(a){return a.length===5&&a[0]===0&&a.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=100&&(!i||v>a[i-1]));}
+function teacherBounds(){const a=load('classworkBounds',[0,40,60,75,90]);return validBounds(a)?a:[0,40,60,75,90]}
+function archiveRound(r){if(!r||!r.key)return;try{const k=r.key+'.archive',a=JSON.parse(sessionStorage.getItem(k)||'[]');a.push(r);sessionStorage.setItem(k,JSON.stringify(a.slice(-20)))}catch{}}
 function startRound(items,review=false) {
-  round={items,index:0,first:0,fixed:0,missed:[],attempts:0,review,solved:false,leaves:0,key:roundKey()};saveRound();
+  if(!items.length)return;
+  const previous=restoreRound();if(previous){if(!previous.closed&&previous.index<previous.items.length&&!confirm('Új kör indul. A korábbi részeredményt megőrizzük. Folytatod?'))return;archiveRound(previous);}
+  round={items,index:0,first:0,fixed:0,missed:[],attempts:0,review,solved:false,leaves:0,bounds:teacherBounds(),extraAnswer:'',extraMark:0,key:roundKey()};saveRound();
   show();
 }
 function show() {
@@ -383,6 +389,7 @@ function show() {
   const title=node('h3',sections[tab]+' · '+(round.index+1)+' / '+total);
   title.tabIndex=-1;content.append(title);title.focus({preventScroll:true});
   const meter=node('progress');meter.max=total;meter.value=round.index;meter.setAttribute('aria-label','Teljesített feladat');content.append(meter);const live=node('p',roundStatus(round),'note');live.id='round-live';live.setAttribute('role','status');content.append(live,button('Órai munka lezárása',()=>{if(confirm('A hátralévő feladatok 0 pontot érnek. Lezárod?')){round.closed=true;saveRound();show()}}));
+  const material=detail('Elsajátítandó tananyag – szókincs és nyelvtan',content);const lesson=lessons.find(l=>l.id===q.lessonId)||current();lesson.vocab.forEach(v=>material.append(node('p',v.slice(0,2).join(' – '))));if(q.hint)material.append(node('p',q.hint));
   if(q.read){
     const r=detail('Olvasmány megnyitása',content);r.open=tab===3||level==='sni';
     (lessons.find(l=>l.id===q.lessonId)||current())[level==='sni'?'short':'reading'].forEach(([en,hu])=>{
@@ -407,10 +414,10 @@ function show() {
   let completed=!!round.solved, check, input;
   function done(correct, revealed=false) {
     if(completed)return;
-    if(!correct&&!revealed) {
+    if(!correct) {
       if(round.attempts++===0){round.missed.push(q);if(q.wordKey){const hard=difficultWords();hard[q.wordKey]=true;save('vocabDifficult',hard);}}
       saveRound();feedback.className='retry';feedback.textContent='Még nem pontos. Próbáld újra!';
-      if(!actions.childElementCount)actions.append(button('Segítség – helyes válasz megmutatása',()=>{feedback.textContent='Minta: '+q.answer+' · Most te add meg a helyes választ!';if(input)input.focus()}));
+      if(!actions.childElementCount)actions.append(button('Segítség – helyes válasz megmutatása',()=>{round.attempts=Math.max(1,round.attempts);saveRound();feedback.textContent='Minta: '+q.answer+' · Most te add meg a helyes választ!';if(input)input.focus()}));
       if(input)input.focus();
       return;
     }
@@ -453,6 +460,12 @@ function finish() {
     const best=load('best',{}),key=current().id+'-'+level;best[key]=Math.max(best[key]??0,pct);
     save('best',best);
     content.append(node('p','Ezen az eszközön a legjobbad: '+best[key]+'%','note'));
+  }
+  if(!round.review&&!round.closed&&round.index>=total&&round.first/total>=.75){
+    const extra=detail('Extra – önálló kommunikáció (0–4 külön pont)',content);extra.open=true;
+    extra.append(node('p','Írj négy összefüggő angol mondatot a lecke témájához kapcsolódó új élethelyzetről. Legyen benne kérdés, válasz és indoklás. Használj legalább két tanult kifejezést.'),node('p','Tanári kézi értékelés: 1 pont érthető helyzet, 1 pont kérdés és válasz, 1 pont indoklás, 1 pont két helyesen használt tanult kifejezés. Az alapjegy változatlan.'));
+    const a=node('textarea');a.value=round.extraAnswer||'';const m=node('select');for(let i=0;i<=4;i++){const o=node('option',String(i));o.value=String(i);m.append(o)}m.value=String(round.extraMark||0);const status=node('p','Extra: '+m.value+'/4 – helyi, nem hitelesített tanári pont');
+    a.oninput=()=>{round.extraAnswer=a.value;round.extraMark=0;m.value='0';status.textContent='Extra: 0/4';saveRound()};m.onchange=()=>{round.extraMark=a.value.trim()?Number(m.value):0;m.value=String(round.extraMark);status.textContent='Extra: '+m.value+'/4';saveRound()};extra.append(a,m,status);
   }
   const bar=node('div',undefined,'actions');content.append(bar);
   if(round.missed.length)bar.append(button('Hibás feladatok újra ('+round.missed.length+')',()=>startRound(round.missed.slice(),true),'primary'));
