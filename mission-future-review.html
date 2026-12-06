@@ -1,20 +1,87 @@
-<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mission Future – Összefoglaló teszt</title><style>body{font:18px system-ui;background:#edf4f6;color:#12333e;margin:0}main{max-width:760px;margin:auto;padding:20px}section{background:white;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 3px 12px #1233}button,select{font:inherit;padding:12px;border:1px solid #35717e;border-radius:9px;background:white;color:#12333e;margin:5px;cursor:pointer}button.primary{background:#14596a;color:white}button:disabled{opacity:.65}progress{width:100%;height:18px}label{display:block;padding:10px}a{color:#14596a}#feedback{font-weight:bold} .option{display:block;width:100%;text-align:left}h1{font-size:30px}small{display:block}</style><main><a href="index.html">← Angolapp 8.</a><h1>🚀 Mission Future</h1><p>Hello – Unit 1 (1a–1d) · Összefoglaló küldetés</p><section id="start"><p>Négy állomás: olvasás, szókincs, nyelvtan, hallásértés. Minden helyes válasz 1 pont. A végén mutasd meg az eredményed a tanárnak!</p><label>Tanulási mód <select id="mode"><option value="normal">Normál</option><option value="btmn">BTMN</option><option value="sni">SNI</option></select></label><button class="primary" id="go">Küldetés indítása</button></section><section id="game" hidden><div id="status"></div><progress id="progress"></progress><h2 id="heading"></h2><p id="passage" style="line-height:1.6"></p><div id="sound"></div><h3 id="question"></h3><div id="answers"></div><p id="feedback" aria-live="polite"></p><button id="next" class="primary" hidden>Tovább →</button></section><section id="end" hidden></section><small>Lajkó Gábor mesterpedagógus · Digitális Tanulóműhely</small></main><script src="lessons.js"></script><script>
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mission Future – Összefoglaló teszt</title><style>body{font:18px system-ui;background:#edf4f6;color:#12333e;margin:0}main{max-width:760px;margin:auto;padding:20px}section{background:white;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 3px 12px #1233}button,select{font:inherit;padding:12px;border:1px solid #35717e;border-radius:9px;background:white;color:#12333e;margin:5px;cursor:pointer}button.primary{background:#14596a;color:white}button:disabled{opacity:.65}progress{width:100%;height:18px}label{display:block;padding:10px}a{color:#14596a}#feedback{font-weight:bold} .option{display:block;width:100%;text-align:left}h1{font-size:30px}small{display:block}</style><main><a href="index.html">← Angolapp 8.</a><h1>🚀 Mission Future</h1><p>Hello – Unit 1 (1a–1d) · Összefoglaló küldetés</p><section id="start"><p>Négy állomás: olvasás, szókincs, nyelvtan, hallásértés. Minden helyes válasz 1 pont. A hallásértésnél előbb hallgasd végig a hangot. A végén mutasd meg az eredményed a tanárnak!</p><label>Tanulási mód <select id="mode"><option value="normal">Normál</option><option value="btmn">BTMN</option><option value="sni">SNI</option></select></label><button class="primary" id="go">Küldetés indítása</button></section><section id="game" hidden><div id="status"></div><progress id="progress"></progress><h2 id="heading"></h2><p id="passage" style="line-height:1.6"></p><div id="sound"></div><h3 id="question"></h3><div id="answers"></div><p id="feedback" aria-live="polite"></p><button id="next" class="primary" hidden>Tovább →</button></section><section id="end" hidden></section><small>Lajkó Gábor mesterpedagógus · Digitális Tanulóműhely</small></main><script src="lessons.js"></script><script>
 const $=id=>document.getElementById(id), shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const story="Last Saturday, Mia and Ben went to a science fair. They travelled by bus because it was raining. Mia saw a 3D printer making a toy car. Ben was more interested in a robot that could clean windows. They also learnt how to recycle old batteries safely. Next Friday, they are going to organise a recycling day at school. Mia thinks robots will do most of our housework in the future, but Ben thinks people will still have to cook.";
 const reading=[["How did they travel?","By bus","By bike","By train"],["Why didn't they cycle?","It was raining","They had no bikes","It was too hot"],["What did the printer make?","A toy car","A robot","A window"],["What interested Ben most?","A cleaning robot","A flying car","A printer"],["When is their recycling day?","Next Friday","Last Saturday","Next Monday"],["What does Ben think about the future?","People will still cook","Robots will do all cooking","People will stop recycling"],["What did they learn about?","Recycling batteries safely","Making batteries","Buying furniture"],["Where will they organise the event?","At school","At the fair","At home"]];
 const grammar=[["She usually ___ her room on Saturday.","tidies","tidy","is tidying"],["Look! They ___ the windows.","are cleaning","clean","cleaned"],["Yesterday we ___ to the fair.","went","go","gone"],["Did you ___ the film?","watch","watched","watching"],["This robot is ___ than that one.","more expensive","most expensive","expensiver"],["It is the ___ invention here.","best","better","good"],["We meet ___ Monday.","on","at","in"],["Where ___ you yesterday?","were","did","are"],["We have already planned it. We ___ recycle the bottles.","are going to","will to","going"],["Look at those dark clouds! It ___ rain.","is going to","are going to","going to"],["I promise I ___ help you.","will","am","did"],["She won't ___ a flying car.","buy","buys","buying"],["___ you going to visit the Moon?","Are","Do","Is"],["There is no soil, ___ growing vegetables is difficult.","so","because","but"],["My bag is heavy. — Don't worry, I ___ carry it.","will","am","did"],["The new bike is as fast ___ mine.","as","than","from"]];
-let queue=[],i=0,score=0,counts={},leaves=0,playing=null,running=false,locked=false,mode='normal';
+let queue=[],i=0,score=0,counts={},leaves=0,playing=null,running=false,locked=false,mode='normal',unheard=0,legacyListening=false;
 const key='mission-future-review-20261203-attempt';
-function saveAttempt(done=false){localStorage.setItem(key,JSON.stringify({queue,i,score,counts,leaves,mode,locked,done}));}
+function saveAttempt(done=false){localStorage.setItem(key,JSON.stringify({queue,i,score,counts,leaves,mode,locked,done,unheard,listeningGate:true,legacyListening}));}
 function leave(){if(running){leaves++;saveAttempt();}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
 window.addEventListener('pagehide',()=>{if(!document.hidden)leave()});
-window.addEventListener('storage',e=>{if(e.key===key&&running){running=false;if(playing)playing.pause();location.reload()}});
-function finish(){running=false;$('start').hidden=true;$('game').hidden=true;$('end').hidden=false;let pct=Math.round(100*score/queue.length);$('end').innerHTML='<h2>Küldetés teljesítve!</h2><p><strong>Tanulási mód: '+({normal:'NORMÁL',sni:'SNI',btmn:'BTMN'}[mode]||'Ismeretlen')+'</strong></p><h1>'+score+'/'+queue.length+' pont · '+pct+'%</h1>'+Object.entries(counts).map(([k,v])=>'<p>'+k+': '+v[0]+'/'+v[1]+'</p>').join('')+'<p>Oldalelhagyások: '+leaves+'</p><p>A teszt már nem tölthető ki újra ezen a böngészőn. Mutasd meg az eredményt a tanárnak!</p><a href="index.html">Vissza az Angolappba</a>';saveAttempt(true);}
+window.addEventListener('storage',e=>{if(e.key===key&&e.newValue&&running){running=false;stopAudio();location.reload()}});
+function stopAudio(){const a=playing;playing=null;if(a)a.pause()}
+function finish(persist=true){
+  running=false;stopAudio();$('start').hidden=true;$('game').hidden=true;$('end').hidden=false;
+  const incomplete=legacyListening||unheard>0;
+  let result=incomplete?'Nincs teljes értékű összeredmény.':score+'/'+queue.length+' pont · '+Math.round(100*score/queue.length)+'%';
+  const warning=legacyListening?'<p>Korábbi kitöltés: a lejátszás nem volt ellenőrizve. A hallásértési pontot és az összesített eredményt ne használd értékelésre.</p>':unheard?'<p>Hanghiba miatt nem értékelt hallásértési feladat: '+unheard+'.</p>':'';
+  $('end').innerHTML='<h2>Küldetés lezárva</h2><p><strong>Tanulási mód: '+({normal:'NORMÁL',sni:'SNI',btmn:'BTMN'}[mode]||'Ismeretlen')+'</strong></p><h3>'+result+'</h3>'+warning+Object.entries(counts).filter(([k])=>!legacyListening||k!=='Hallásértés').map(([k,v])=>'<p>'+k+': '+v[0]+'/'+v[1]+(k==='Hallásértés'&&unheard?' értékelt feladat':'')+'</p>').join('')+'<p>Oldalelhagyások: '+leaves+'</p><p>A teszt már nem tölthető ki újra ezen a böngészőn. Mutasd meg az eredményt a tanárnak!</p><a href="index.html">Vissza az Angolappba</a>';
+  if(persist)saveAttempt(true);
+}
 
 function make(row,kind,extra={}){return {prompt:row[0],correct:row[1],options:row.slice(1),kind,...extra}}
 $('go').onclick=()=>{if(localStorage.getItem(key)){location.reload();return;}mode=$('mode').value;let n=mode==='normal'?8:mode==='btmn'?6:4;let vocab=lessons.flatMap(l=>l.vocab);let words=shuffle(vocab).slice(0,n).map((v,j)=>{let reverse=j%2===1,k=reverse?0:1;return make([(reverse?'Hogyan mondod angolul? ':'Mit jelent? ')+v[1-k],v[k],...shuffle([...new Set(vocab.map(x=>x[k]).filter(x=>x!==v[k]))]).slice(0,2)],'Szókincs')});let listen=lessons.flatMap(l=>l.listen.map((x,j)=>make(x.slice(1),'Hallásértés',{audio:'audio/neural-v1/'+l.id+'/listen'+j+'.mp3',script:x[0]})));queue=[...reading.slice(0,n).map(x=>make(x,'Szövegértés',{passage:story})),...words,...shuffle(grammar).slice(0,n+ (mode==='normal'?4:2)).map(x=>make(x,'Nyelvtan')),...shuffle(listen).slice(0,n)];running=true;$('start').hidden=true;$('game').hidden=false;saveAttempt();show()};
-function show(){locked=false;let q=queue[i];$('status').textContent=(i+1)+' / '+queue.length+' · '+score+' pont';$('progress').max=queue.length;$('progress').value=i;$('heading').textContent=q.kind;$('passage').textContent=q.passage||'';$('question').textContent=q.prompt;$('feedback').textContent='';$('next').hidden=true;$('sound').replaceChildren();$('answers').replaceChildren();if(q.audio){let b=document.createElement('button');b.textContent='🔊 Meghallgatás';b.onclick=()=>{if(playing)playing.pause();playing=new Audio(q.audio);playing.playbackRate=mode==='normal'?1:.8;playing.play().catch(()=>{$('feedback').textContent='A hang nem indult. Próbáld újra, vagy kérd a tanár segítségét!'});};$('sound').append(b)}let opts=shuffle(q.options);if(mode==='sni')opts=shuffle([q.correct,q.options.find(x=>x!==q.correct)]);opts.push('Nem tudom');for(let opt of opts){let b=document.createElement('button');b.className='option';b.textContent=opt;b.onclick=()=>{if(locked)return;locked=true;let c=opt===q.correct;score+=Number(c);counts[q.kind]??=[0,0];counts[q.kind][0]+=Number(c);counts[q.kind][1]++;$('feedback').textContent=c?'✓ Helyes!':'Helyes válasz: '+q.correct;if(q.script)$('feedback').textContent+=' | '+q.script;for(let el of $('answers').children){el.disabled=true;if(el.textContent===q.correct)el.style.background='#ccebdc';} $('next').hidden=false;saveAttempt()};$('answers').append(b)}}
-$('next').onclick=()=>{if(playing)playing.pause();if(++i<queue.length){locked=false;saveAttempt();show()}else finish()};
-try{const old=JSON.parse(localStorage.getItem(key)||'null');if(old){({queue,i,score,counts,leaves,mode,locked}=old);if(old.done||i>=queue.length){finish()}else{if(locked)i++;if(i>=queue.length){finish()}else{running=true;$('start').hidden=true;$('game').hidden=false;locked=false;saveAttempt();show()}}}}catch(e){$('go').disabled=true;$('start').append(' A korábbi kitöltés nem olvasható. Kérd a tanár segítségét!')}
+function show(){
+  stopAudio();locked=false;const q=queue[i];let heard=!q.audio;
+  $('status').textContent=(i+1)+' / '+queue.length+' · '+score+' pont';
+  $('progress').max=queue.length;$('progress').value=i;$('heading').textContent=q.kind;
+  $('passage').textContent=q.passage||'';$('question').textContent=q.prompt;$('feedback').textContent='';
+  $('next').hidden=true;$('sound').replaceChildren();$('answers').replaceChildren();
+
+  function submit(opt,skip=false){
+    if(locked||(!heard&&!skip))return;
+    locked=true;stopAudio();
+    if(skip){unheard++;$('feedback').textContent='Hanghiba miatt ezt a feladatot nem értékeljük.'}
+    else{
+      const correct=opt===q.correct;
+      score+=Number(correct);counts[q.kind]??=[0,0];counts[q.kind][0]+=Number(correct);counts[q.kind][1]++;
+      $('feedback').textContent=correct?'✓ Helyes!':'Helyes válasz: '+q.correct;
+      if(q.script)$('feedback').textContent+=' | '+q.script;
+    }
+    for(const el of $('answers').children){el.disabled=true;if(!skip&&el.textContent===q.correct)el.style.background='#ccebdc'}
+    for(const el of $('sound').querySelectorAll('button'))el.disabled=true;
+    $('next').hidden=false;saveAttempt();
+  }
+
+  if(q.audio){
+    const button=document.createElement('button'),skip=document.createElement('button'),notice=document.createElement('p');
+    button.textContent='🔊 Meghallgatás';
+    skip.textContent='Tovább pontozás nélkül';skip.hidden=true;
+    notice.setAttribute('role','status');notice.textContent='Hallgasd végig a hangot, utána válaszolhatsz.';
+    skip.onclick=()=>{if(!heard&&!skip.hidden)submit(null,true)};
+    button.onclick=()=>{
+      if(locked)return;
+      if(playing){stopAudio();button.textContent='🔊 Meghallgatás';notice.textContent=heard?'Választhatsz.':'A lejátszás megállt. Indítsd újra, és hallgasd végig!';return}
+      skip.hidden=true;
+      const a=new Audio(q.audio);playing=a;a.playbackRate=mode==='normal'?1:.8;
+      button.textContent='■ Leállítás';notice.textContent='Lejátszás…';
+      const fail=()=>{
+        if(playing!==a||locked)return;
+        stopAudio();button.textContent='🔊 Újrapróbálom';skip.hidden=heard;
+        notice.textContent=heard?'A hang nem indult újra, de most már válaszolhatsz.':'A hang nem indult el vagy megszakadt. Próbáld újra, vagy lépj tovább pontozás nélkül.';
+      };
+      a.addEventListener('error',fail,{once:true});
+      a.addEventListener('stalled',()=>{setTimeout(()=>{if(a.readyState<3)fail()},8000)},{once:true});
+      a.addEventListener('ended',()=>{
+        if(playing!==a||locked)return;
+        playing=null;heard=true;skip.hidden=true;
+        button.textContent='🔊 Újra meghallgatom';notice.textContent='A hang véget ért. Most választhatsz.';
+        for(const el of $('answers').children)el.disabled=false;
+      },{once:true});
+      try{a.play().catch(fail)}catch{fail()}
+    };
+    $('sound').append(button,notice,skip);
+  }
+  let opts=shuffle(q.options);
+  if(mode==='sni')opts=shuffle([q.correct,q.options.find(x=>x!==q.correct)]);
+  opts.push('Nem tudom');
+  for(const opt of opts){
+    const b=document.createElement('button');b.className='option';b.textContent=opt;b.disabled=!heard;
+    b.onclick=()=>submit(opt);$('answers').append(b);
+  }
+}
+
+$('next').onclick=()=>{stopAudio();if(++i<queue.length){locked=false;saveAttempt();show()}else finish()};
+try{const old=JSON.parse(localStorage.getItem(key)||'null');if(old){({queue,i,score,counts,leaves,mode,locked}=old);unheard=old.unheard||0;legacyListening=old.legacyListening||(!old.listeningGate&&Boolean(counts['Hallásértés']?.[1]));if(old.done||i>=queue.length){finish(false)}else{if(locked)i++;if(i>=queue.length){finish()}else{running=true;$('start').hidden=true;$('game').hidden=false;locked=false;saveAttempt();show()}}}}catch(e){$('go').disabled=true;$('start').append(' A korábbi kitöltés nem olvasható. Kérd a tanár segítségét!')}
 </script></html>
