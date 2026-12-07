@@ -27,6 +27,10 @@ const game=fs.readFileSync('unit1-operation-future.html','utf8');
 const a=game.indexOf('const stages='),b=game.indexOf('];',a);
 const stages=JSON.parse(game.slice(a+'const stages='.length,b+1));
 stages.flatMap(s=>s.rows).filter(r=>r.audio).forEach((r,i)=>tasks['game/listen'+i+'.mp3']=r.audio);
+const green=fs.readFileSync('environment-2b.html','utf8');
+const greenLines=green.match(/^const voiceLines=(.+);$/m);
+if(!greenLines)throw new Error('Missing Unit 2B audio text');
+JSON.parse(greenLines[1]).forEach((row,i)=>tasks['2b/line'+i+'.mp3']=row[0]);
 console.log(JSON.stringify(tasks));
 """
 tasks=json.loads(subprocess.check_output(['node','-e',js],cwd=root,text=True))
