@@ -31,7 +31,7 @@ function gradeSummary(points,max){
 function renderStatus(){
   const completed=Math.min(queue.length,i+Number(locked));
   const assessed=Object.values(counts).reduce((total,part)=>total+part[1],0);
-  $('status').textContent='Feldolgozva: '+completed+'/'+queue.length+(assessed?' · Pont az értékelt válaszokra: '+score+'/'+assessed:'')+' · Oldalelhagyás: '+leaves;
+  $('status').textContent='Feldolgozva: '+completed+'/'+queue.length+' ('+(queue.length?100*completed/queue.length:0).toFixed(1)+'%) · '+(legacyListening||unheard?'Hangértési hiány: nincs érvényes jegyjavaslat · '+score+'/'+queue.length+' pont':gradeSummary(score,queue.length))+' · Oldalelhagyás: '+leaves;
   $('progress').value=completed;
 }
 function show(){
