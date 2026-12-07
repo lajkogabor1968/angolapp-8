@@ -4,7 +4,7 @@
 main{max-width:850px;margin:20px auto;padding:16px} .future-card{background:white;color:#17333d;border:1px solid #c8d5dc;border-radius:14px;padding:20px;margin:16px 0} .future-card button{margin:4px;padding:12px} .future-card input,.future-card select,.future-card textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:12px;margin:10px 0;color:#17333d;background:white;border:1px solid #728b96;border-radius:8px} .future-card label{display:block;margin:10px 0} .feedback{min-height:1.5em;font-weight:bold} .future-card progress{width:100%} .tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tiles button{border:1px solid #56747f}.future-card .good{color:#126434}.future-card .bad{color:#9c3428}.future-card [hidden]{display:none!important} .future-card svg{display:block;width:100%;height:auto;max-height:200px}.future-card textarea{min-height:120px} .future-card h2{margin-top:0} .future-card button:disabled{opacity:.55} .future-card details{margin:10px 0}.future-card .primary{background:#126576;color:white} .future-card .answer{min-height:48px;border:1px dashed #78949d;padding:10px;border-radius:8px}
 
 main{width:100%;margin-top:16px}main>a{color:var(--ink)}.future-card h3{margin-top:12px}.future-card .choice{display:block;width:100%;margin:8px 0;text-align:left}.future-card .sni,.future-card.sni{font-size:1.2em;line-height:1.65}.future-card.sni button{min-height:54px}.future-card blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #126576;background:#edf5f7}.future-card ol{padding-left:24px}.future-card li+li{margin-top:12px}.future-card .help{padding:9px 14px;background:#f1f6ef;border-radius:9px}.future-card [role=status]:empty{display:none}.future-card [role=status]{font-weight:650;margin-top:12px}.future-card details summary{min-height:32px}.note{font-size:.92em}
-.conditional-flow{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px;margin:12px 0}.conditional-flow>div{background:#e8f4ed;border:1px solid #a8c9b8;border-radius:9px;padding:12px}.conditional-flow>div:last-child{background:#e9f2fb;border-color:#acc8de}.conditional-flow>span{align-self:center;font-size:1.55em}.conditional-flow strong{display:block}.conditional-flow p{margin:.35em 0}.student-text{border-left:4px solid #126576;padding:8px 12px}.student-text p{margin:.62em 0}.future-card .inline-translation{margin:-.2em 0 .65em;padding-left:.7em;border-left:2px solid #aac4cb}.inline-translation summary{cursor:pointer;font-size:.92em;color:#14596a}.inline-translation>p{margin:.12em 0 .5em}.reading-controls .sound{margin:8px 0}.next-step{margin-top:12px}[hidden]{display:none!important}@media(max-width:520px){.conditional-flow{grid-template-columns:1fr}.conditional-flow>span{text-align:center}.conditional-flow>span::after{content:' ↓'}.conditional-flow>span{font-size:0}.conditional-flow>span::after{font-size:1.2rem}}
+.conditional-flow{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px;margin:12px 0}.conditional-flow>div{background:#e8f4ed;border:1px solid #a8c9b8;border-radius:9px;padding:12px}.conditional-flow>div:last-child{background:#e9f2fb;border-color:#acc8de}.conditional-flow>span{align-self:center;font-size:1.55em}.conditional-flow strong{display:block}.conditional-flow p{margin:.35em 0}.student-text{border-left:4px solid #126576;padding:8px 12px}.student-text p{margin:.62em 0}.future-card .inline-translation{margin:-.2em 0 .65em;padding-left:.7em;border-left:2px solid #aac4cb}.inline-translation summary{cursor:pointer;font-size:.92em;color:#14596a}.inline-translation>p{margin:.12em 0 .5em}.reading-controls .sound{margin:8px 0}.future-card .sentence-audio-tools input{display:inline;width:auto;margin:0 6px 0 0}.student-text>div+div{border-top:1px solid #d5e3e7;margin-top:8px}.next-step{margin-top:12px}[hidden]{display:none!important}@media(max-width:520px){.conditional-flow{grid-template-columns:1fr}.conditional-flow>span{text-align:center}.conditional-flow>span::after{content:' ↓'}.conditional-flow>span{font-size:0}.conditional-flow>span::after{font-size:1.2rem}}
 </style></head>
 <body><a class="skip" href="#work">Ugrás a tananyaghoz</a><header><div class="wrap mast"><h1 lang="en">2B · Green Team</h1></div></header><main id="work" tabindex="-1">
 <a href="./index.html">← Vissza az Angolapp leckéihez</a><div class="intro"><p>Környezetvédelem · első típusú feltételes mondat</p></div><section class="future-card" id="app"></section><p class="note">8. osztály · név és belépés nélkül. Saját feladatok és hangszövegek a 2B témájához.</p></main>
@@ -85,19 +85,27 @@ const ninaTranslation=[
 ];
 function storyText(parent,index=14,translations=mainTranslation){
   const block=add('div','',parent);block.className='reading-controls';
+  const opts=add('div','',block);opts.className='sentence-audio-tools';
+  const speedLabel=add('label','',opts);const slowSentences=add('input','',speedLabel);slowSentences.type='checkbox';
+  speedLabel.append(document.createTextNode(' A mondatok lassabban szóljanak'));
   const display=add('div','',block);display.className='student-text';
+  const sentenceStatus=add('p','',block);sentenceStatus.setAttribute('role','status');
   const en=textParts(voiceLines[index][0]), phon=textParts(voiceLines[index][1]), phonRows=[];
   en.forEach((line,n)=>{
     const row=add('div','',display);
     const p=add('p',line,row);p.lang='en-GB';p.className='en';
     inlineTranslation(translations[n],row);
     const ph=add('p',phon[n],row);ph.hidden=true;ph.className='phon';phonRows.push(ph);
+    const read=button('🔊 Mondat',()=>{
+      playRecording('sentence'+index+'-'+n,line,slowSentences.checked?.8:1,sentenceStatus,()=>sentenceStatus.textContent='A mondat felolvasása véget ért.');
+    },row);
+    read.setAttribute('aria-label',(n+1)+'. mondat felolvasása');
   });
   const controls=add('div','',block);controls.className='sound';
   const stat=add('p','',block);stat.setAttribute('role','status');
   button('🔊 Szöveg felolvasása',()=>playLine(index,1,stat,()=>stat.textContent='A felolvasás véget ért.'),controls);
   button('Lassabban',()=>playLine(index,.8,stat,()=>stat.textContent='A felolvasás véget ért.'),controls);
-  button('Megállítom',()=>{stop();stat.textContent='A lejátszás megállt.'},controls);
+  button('Megállítom',()=>{stop();sentenceStatus.textContent='';stat.textContent='A lejátszás megállt.'},controls);
   const k=button('Kiejtés magyar betűkkel',()=>{const show=phonRows[0].hidden;phonRows.forEach(p=>p.hidden=!show);k.setAttribute('aria-expanded',String(show))},controls);
   k.setAttribute('aria-expanded','false');
 }
@@ -133,10 +141,13 @@ function grammar(){
   button('Vissza az olvasáshoz',learn);
 }
 function playLine(index,rate,status,done){
-  stop();const id=token, a=new Audio('./audio/neural-v1/2b/line'+index+'.mp3');
+  return playRecording('line'+index,voiceLines[index][0],rate,status,done);
+}
+function playRecording(file,spoken,rate,status,done){
+  stop();const id=token, a=new Audio('./audio/neural-v1/2b/'+file+'.mp3');
   recording=a;a.playbackRate=rate;
   let triedFallback=false;
-  const fallback=()=>{if(token!==id||triedFallback)return;triedFallback=true;recording=null;speak(voiceLines[index][0],rate,status,done,()=>{})};
+  const fallback=()=>{if(token!==id||triedFallback)return;triedFallback=true;recording=null;speak(spoken,rate,status,done,()=>{})};
   a.addEventListener('ended',()=>{if(recording===a&&token===id){recording=null;done()}},{once:true});
   a.addEventListener('error',fallback,{once:true});
   status.textContent='Emma angol hangja…';try{a.play().catch(fallback)}catch{fallback()}
