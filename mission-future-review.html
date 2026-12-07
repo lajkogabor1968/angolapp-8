@@ -14,7 +14,7 @@ function stopAudio(){const a=playing;playing=null;if(a)a.pause()}
 function finish(persist=true){
   running=false;stopAudio();$('start').hidden=true;$('game').hidden=true;$('end').hidden=false;
   const incomplete=legacyListening||unheard>0;
-  let result=incomplete?'Nincs teljes értékű összeredmény.':gradeSummary(score,queue.length);
+  let result=incomplete?'Nincs teljes értékű összeredmény. · '+score+'/'+queue.length+' pont':gradeSummary(score,queue.length);
   const warning=legacyListening?'<p>Korábbi kitöltés: a lejátszás nem volt ellenőrizve. A hallásértési pontot és az összesített eredményt ne használd értékelésre.</p>':unheard?'<p>Hanghiba miatt nem értékelt hallásértési feladat: '+unheard+'.</p>':'';
   $('end').innerHTML='<h2>Küldetés lezárva</h2><p><strong>Tanulási mód: '+({normal:'NORMÁL',sni:'SNI',btmn:'BTMN'}[mode]||'Ismeretlen')+'</strong></p><h3>'+result+'</h3>'+warning+Object.entries(counts).filter(([k])=>!legacyListening||k!=='Hallásértés').map(([k,v])=>'<p>'+k+': '+v[0]+'/'+v[1]+(k==='Hallásértés'&&unheard?' értékelt feladat':'')+'</p>').join('')+'<p>Oldalelhagyások: '+leaves+'</p><p>A teszt már nem tölthető ki újra ezen a böngészőn. Mutasd meg az eredményt a tanárnak!</p><a href="index.html">Vissza az Angolappba</a>';
   if(persist)saveAttempt(true);
