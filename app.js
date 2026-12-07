@@ -133,12 +133,18 @@ function activate() {
   const saved=restoreRound();if(saved)content.prepend(button(saved.closed||saved.index>=saved.items.length?'Korábbi eredmény megnyitása':'Korábbi kör folytatása',()=>{round=saved;show()},'primary'));
   const settings=detail('Tanári ponthatárok – helyi beállítás',content);const field=node('input');field.value=teacherBounds().slice(1).join(',');field.setAttribute('aria-label','Ponthatárok százalékban');settings.append(field,button('Mentés a következő körhöz',()=>{const a=[0,...field.value.split(',').map(x=>x.trim()?Number(x):NaN)];if(!validBounds(a)){alert('Négy növekvő százalékértéket adj meg.');return}save('classworkBounds',a);alert('Mentve a következő körhöz.')}));
 }
+function studyTranslation(parent,hu) {
+  if(!hu)return;
+  const item=detail('Magyarul',parent);
+  item.open=level!=='normal';
+  const meaning=node('p',hu);meaning.lang='hu';item.append(meaning);
+}
 function readingRows(parent,group) {
   const rows=current()[group];
   const bar=node('div',undefined,'reader-tools');
   const main=listenButton(group,0,rows.length-1,'▶ Felolvasás','Teljes olvasmány felolvasása');
   const list=node('div',undefined,'sentences');
-  const help=button('Fordítás és kiejtés',()=>{
+  const help=button('Kiejtés',()=>{
     setHelp(help.getAttribute('aria-pressed')!=='true');
   });
   function setHelp(visible) {
@@ -150,7 +156,7 @@ function readingRows(parent,group) {
   parent.append(bar,list);
   rows.forEach(([en,hu,phon],i)=>{
     const r=node('div',undefined,'row audio-row'),words=node('div');
-    words.append(english('p',en,'en'),node('p','Magyarul: '+hu,'translation'),node('p','Kiejtés: '+phon,'phon'));
+    words.append(english('p',en,'en'));studyTranslation(words,hu);words.append(node('p','Kiejtés: '+phon,'phon'));
     r.append(words,listenButton(group,i,i,'▶','Felolvasás: '+en));
     list.append(r);
   });
@@ -165,7 +171,8 @@ function reading() {
   else readingRows(content,'reading');
   if(current().poster) {
     const poster=detail('Recycling Day · Program',content);
-    current().poster.forEach(line=>poster.append(node('p',line)));
+    const posterMeanings=['Április 15.','Gladstone Iskola','Műanyag · Üveg · Fém · Papír'];
+    current().poster.forEach((line,i)=>{if(!posterMeanings[i]){poster.append(node('p',line));return;}const r=node('div');r.append(english('p',line));studyTranslation(r,posterMeanings[i]);poster.append(r);});
     
   }
   const [title,prompt,examples]=current().talk;
