@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1D · Life in the future</title><link rel="stylesheet" href="style.css"><style>
-main{max-width:850px;margin:20px auto;padding:16px} .future-card{background:white;color:#17333d;border:1px solid #c8d5dc;border-radius:14px;padding:20px;margin:16px 0} .future-card button{margin:4px;padding:12px} .future-card input,.future-card select,.future-card textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:12px;margin:10px 0;color:#17333d;background:white;border:1px solid #728b96;border-radius:8px} .future-card label{display:block;margin:10px 0} .feedback{min-height:1.5em;font-weight:bold} .future-card progress{width:100%} .tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tiles button{border:1px solid #56747f}.future-card .good{color:#126434}.future-card .bad{color:#9c3428}.future-card [hidden]{display:none!important} .future-card svg{display:block;width:100%;height:auto;max-height:200px}.future-card textarea{min-height:120px} .future-card h2{margin-top:0} .future-card button:disabled{opacity:.55} .future-card details{margin:10px 0}.future-card .primary{background:#126576;color:white} .future-card .hu-line{padding-left:10px;border-left:2px solid #aac4cb;margin:-5px 0 10px}.hu-line summary{cursor:pointer;color:#14596a}.hu-line p{margin:4px 0 8px}.future-card .answer{min-height:48px;border:1px dashed #78949d;padding:10px;border-radius:8px}
+main{max-width:850px;margin:20px auto;padding:16px} .future-card{background:white;color:#17333d;border:1px solid #c8d5dc;border-radius:14px;padding:20px;margin:16px 0} .future-card button{margin:4px;padding:12px} .future-card input,.future-card select,.future-card textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:12px;margin:10px 0;color:#17333d;background:white;border:1px solid #728b96;border-radius:8px} .future-card label{display:block;margin:10px 0} .feedback{min-height:1.5em;font-weight:bold} .future-card progress{width:100%} .tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tiles button{border:1px solid #56747f}.future-card .good{color:#126434}.future-card .bad{color:#9c3428}.future-card [hidden]{display:none!important} .future-card svg{display:block;width:100%;height:auto;max-height:200px}.future-card textarea{min-height:120px} .future-card h2{margin-top:0} .future-card button:disabled{opacity:.55} .future-card details{margin:10px 0}.future-card .primary{background:#126576;color:white} .future-card .hu-line{padding-left:10px;border-left:2px solid #aac4cb;margin:-5px 0 10px}.hu-line summary{cursor:pointer;color:#14596a}.hu-line p{margin:4px 0 8px}.study-line{margin:12px 0;padding:6px 12px;border-left:3px solid #126576}.study-line>p[role=status]:empty{display:none}.future-card .answer{min-height:48px;border:1px dashed #78949d;padding:10px;border-radius:8px}
 </style></head><body><header><div class="wrap mast"><h1>1D · Life in the future</h1></div></header><main>
-<a href="./index.html">← Vissza az Angolapp leckéihez</a><section class="future-card"><label for="level">Gyakorlási szint</label><select id="level"><option value="normal">Normál</option><option value="btmn">BTMN · segítséggel</option><option value="sni">SNI · könnyített</option></select><p><strong>Future will:</strong> alany + will + alapige. Tagadás: won't + alapige.</p><div class="study-line"><p lang="en">People will live on Mars.</p><details class="hu-line"><summary>Magyarul</summary><p lang="hu">Az emberek a Marson fognak élni.</p></details></div><div class="study-line"><p lang="en">Cars won't need petrol.</p><details class="hu-line"><summary>Magyarul</summary><p lang="hu">Az autóknak nem lesz szükségük benzinre.</p></details></div><details><summary>Hasznos kifejezések</summary><p>I think … – Szerintem …<br>Perhaps … – Talán …<br>People will probably … – Az emberek valószínűleg …<br>We will certainly … – Biztosan …<br>There will be no … – Nem lesz …<br>However, … – Azonban …</p></details><p id="progressText"></p><progress id="progress" value="0" max="1"></progress></section>
+<a href="./index.html">← Vissza az Angolapp leckéihez</a><section class="future-card"><label for="level">Gyakorlási szint</label><select id="level"><option value="normal">Normál</option><option value="btmn">BTMN · segítséggel</option><option value="sni">SNI · könnyített</option></select><p><strong>Future will:</strong> alany + will + alapige. Tagadás: won't + alapige.</p><div id="futureStudyExamples"></div><details><summary>Hasznos kifejezések</summary><p>I think … – Szerintem …<br>Perhaps … – Talán …<br>People will probably … – Az emberek valószínűleg …<br>We will certainly … – Biztosan …<br>There will be no … – Nem lesz …<br>However, … – Azonban …</p></details><p id="progressText"></p><progress id="progress" value="0" max="1"></progress></section>
 <section class="future-card" id="task" aria-live="off"></section></main>
 <script>
 'use strict';
@@ -25,6 +25,8 @@ const speakingHu=[
  ['Az emberek magas épületekben fognak élni.','Az autók repülni fognak.'],
  ['Az emberek az űrben fognak élni.','Űrhajókon fognak utazni.']
 ];
+const studyClips=[["People will live on Mars.","Pípöl vil liv on Máz."],["Cars won't need petrol.","Káz vóunt níd petröl."],["People will live under the sea.","Pípöl vil liv ándö dö szí."],["They will travel by submarine.","Déj vil trevöl báj szábmörín."],["People will live in tall buildings.","Pípöl vil liv in tól bildingz."],["Cars will fly.","Káz vil fláj."],["People will live in space.","Pípöl vil liv in szpéjsz."],["They will travel in spaceships.","Déj vil trevöl in szpéjsipsz."],["I think clothes will change a lot.","Áj szink klóudz vil cséjndzs ö lot."],["Our jackets will keep us warm in winter and cool in summer.","Áuö dzsekitsz vil kíp ász vóm in vintö end kúl in száme."],["We will still need to wash them.","Ví vil sztil níd tö vos döm."],["In fifty years, people will probably travel in driverless buses.","In fifti jíöz, pípöl vil proböbli trevöl in drájvölösz básziz."],["There will be fewer private cars in cities, but people will still use trains.","Deö vil bí fjúö prájvöt káz in szitiz, bát pípöl vil sztil júz tréjnz."],["Perhaps robots will prepare meals for us.","Pöhepsz róubotsz vil pripéö mílz för ász."],["But I love cooking, and I think many people will still cook at home.","Bát áj láv kuking, end áj szink meni pípöl vil sztil kuk et hóum."]];
+const studyId=new Map(studyClips.map(([en],i)=>[en,i]));
 function pairedLines(text,meanings,parent){
  const lines=text.match(/[^.!?]+[.!?]?/g).map(s=>s.trim()).filter(Boolean);
  if(lines.length!==meanings.length){n('p',text,parent).lang='en';return;}
@@ -32,6 +34,13 @@ function pairedLines(text,meanings,parent){
   const row=n('div',undefined,parent);row.className='study-line';
   n('p',line,row).lang='en';const d=n('details',undefined,row);d.className='hu-line';d.open=level.value!=='normal';
   n('summary','Magyarul',d);n('p',meanings[i],d).lang='hu';
+  const audioId=studyId.get(line);if(audioId===undefined)return;
+  const ph=n('details',undefined,row);ph.className='hu-line';n('summary','Kiejtés magyar betűkkel',ph);
+  n('p',studyClips[audioId][1],ph).lang='hu';
+  const ctrl=n('div',undefined,row), status=n('p','',row);status.setAttribute('role','status');
+  b('🔊 Felolvasás',()=>playStudy(audioId,1,status),ctrl);
+  b('Lassabban',()=>playStudy(audioId,.8,status),ctrl);
+  b('Megállítom',()=>{stop();status.textContent='Megállt a felolvasás.'},ctrl);
  });
 }
 function reviewTranscripts(){
@@ -62,6 +71,20 @@ const scenes=[
 ];
 let list=[],idx=0,points=0,missed=false,serial=0,utterance;
 function stop(){if(utterance){utterance.pause();utterance=null}}
+function playStudy(index,rate,status){
+ stop();
+ const path='audio/neural-v1/future/study'+index+'.mp3';
+ const urls=[path,'https://raw.githubusercontent.com/lajkogabor1968/angolapp-8/main/'+path];
+ let attempt=0;function open(){
+  if(attempt>=urls.length){status.textContent='A felolvasás nem érhető el. Nézd meg a kiejtést magyar betűkkel.';return;}
+  const player=new Audio(urls[attempt++]);utterance=player;player.playbackRate=rate;
+  status.textContent='Emma angol hangja…';let handled=false;
+  const fail=()=>{if(handled||utterance!==player)return;handled=true;open()};
+  player.addEventListener('error',fail,{once:true});
+  player.addEventListener('ended',()=>{if(utterance===player){utterance=null;status.textContent='Vége a felolvasásnak.'}},{once:true});
+  player.play().catch(fail);
+ }open();
+}
 function speak(text,feedback){
  stop();const i=audio.findIndex(r=>r.text===text);if(i<0){feedback.textContent='Nincs hangfájl.';return}
  const path='audio/neural-v1/future/dialog'+i+'.mp3',urls=[path,'https://raw.githubusercontent.com/lajkogabor1968/angolapp-8/main/'+path];
@@ -82,5 +105,10 @@ if(q.kind==='picture'){n('h2','D · Speak: Guess my city',task);n('p','Válassz 
 if(q.kind==='write'){n('h2','E · Schools in 50 years',task);n('p','Write '+(level.value==='sni'?'two':'four')+' predictions about schools in the future. Use will or won’t.',task);n('p','Ideas: classrooms · books · teachers · robots · subjects',task);if(level.value!=='normal')n('p','I think students will … / There will be no …',task);const t=n('textarea',undefined,task);t.lang='en';t.setAttribute('aria-label','Saját jóslatok');try{t.value=localStorage.getItem('angolapp8.1d.writing')||''}catch{}b('Mentés és befejezés',()=>{if(!t.value.trim()){feedback.textContent='Írj legalább egy saját mondatot!';return}try{localStorage.setItem('angolapp8.1d.writing',t.value)}catch{}next()}).className='primary';const d=n('details',undefined,task);n('summary','Önellenőrzés',d);n('p','Van alany? Szerepel a will vagy won’t? Utána alapige áll? Nagybetűvel kezdted a mondatot?',d)}
 task.append(feedback)}
 try{const old=JSON.parse(localStorage.getItem('angolapp8.level'));if(['normal','btmn','sni'].includes(old))level.value=old}catch{}
-level.onchange=start;window.addEventListener('pagehide',stop);start();
+function startWithExamples(){
+ const intro=$('futureStudyExamples');intro.replaceChildren();
+ pairedLines("People will live on Mars. Cars won't need petrol.",['Az emberek a Marson fognak élni.','Az autóknak nem lesz szükségük benzinre.'],intro);
+ start();
+}
+level.onchange=startWithExamples;window.addEventListener('pagehide',stop);startWithExamples();
 </script></body></html>

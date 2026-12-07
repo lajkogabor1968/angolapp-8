@@ -171,8 +171,15 @@ function reading() {
   else readingRows(content,'reading');
   if(current().poster) {
     const poster=detail('Recycling Day · Program',content);
-    const posterMeanings=['Április 15.','Gladstone Iskola','Műanyag · Üveg · Fém · Papír'];
-    current().poster.forEach((line,i)=>{if(!posterMeanings[i]){poster.append(node('p',line));return;}const r=node('div');r.append(english('p',line));studyTranslation(r,posterMeanings[i]);poster.append(r);});
+    const posterMeanings=['Április tizenötödike.','Gladstone Iskola','Műanyag · Üveg · Fém · Papír'];
+    const posterSounds=['Dö fiftínsz öv Éjpröl.','Gledsztóun szkúl.','Plesztik. Glász. Metöl. Péjpö.'];
+    current().poster.forEach((line,i)=>{
+      if(!posterMeanings[i]){poster.append(node('p',line));return;}
+      const r=node('div',undefined,'row audio-row'),words=node('div');
+      words.append(english('p',line));studyTranslation(words,posterMeanings[i]);
+      const ph=detail('Kiejtés magyar betűkkel',words);ph.append(node('p',posterSounds[i]));
+      r.append(words,listenButton('poster',i,i,'▶','Felolvasás: '+line));poster.append(r);
+    });
     
   }
   const [title,prompt,examples]=current().talk;
