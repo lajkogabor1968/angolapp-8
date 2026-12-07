@@ -4,7 +4,7 @@
 main{max-width:850px;margin:20px auto;padding:16px} .future-card{background:white;color:#17333d;border:1px solid #c8d5dc;border-radius:14px;padding:20px;margin:16px 0} .future-card button{margin:4px;padding:12px} .future-card input,.future-card select,.future-card textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:12px;margin:10px 0;color:#17333d;background:white;border:1px solid #728b96;border-radius:8px} .future-card label{display:block;margin:10px 0} .feedback{min-height:1.5em;font-weight:bold} .future-card progress{width:100%} .tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tiles button{border:1px solid #56747f}.future-card .good{color:#126434}.future-card .bad{color:#9c3428}.future-card [hidden]{display:none!important} .future-card svg{display:block;width:100%;height:auto;max-height:200px}.future-card textarea{min-height:120px} .future-card h2{margin-top:0} .future-card button:disabled{opacity:.55} .future-card details{margin:10px 0}.future-card .primary{background:#126576;color:white} .future-card .answer{min-height:48px;border:1px dashed #78949d;padding:10px;border-radius:8px}
 
 main{width:100%;margin-top:16px}main>a{color:var(--ink)}.future-card h3{margin-top:12px}.future-card .choice{display:block;width:100%;margin:8px 0;text-align:left}.future-card .sni,.future-card.sni{font-size:1.2em;line-height:1.65}.future-card.sni button{min-height:54px}.future-card blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #126576;background:#edf5f7}.future-card ol{padding-left:24px}.future-card li+li{margin-top:12px}.future-card .help{padding:9px 14px;background:#f1f6ef;border-radius:9px}.future-card [role=status]:empty{display:none}.future-card [role=status]{font-weight:650;margin-top:12px}.future-card details summary{min-height:32px}.note{font-size:.92em}
-.conditional-flow{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px;margin:12px 0}.conditional-flow>div{background:#e8f4ed;border:1px solid #a8c9b8;border-radius:9px;padding:12px}.conditional-flow>div:last-child{background:#e9f2fb;border-color:#acc8de}.conditional-flow>span{align-self:center;font-size:1.55em}.conditional-flow strong{display:block}.conditional-flow p{margin:.35em 0}.student-text{border-left:4px solid #126576;padding:8px 12px}.student-text p{margin:.62em 0}.reading-controls .sound{margin:8px 0}.next-step{margin-top:12px}[hidden]{display:none!important}@media(max-width:520px){.conditional-flow{grid-template-columns:1fr}.conditional-flow>span{text-align:center}.conditional-flow>span::after{content:' ↓'}.conditional-flow>span{font-size:0}.conditional-flow>span::after{font-size:1.2rem}}
+.conditional-flow{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px;margin:12px 0}.conditional-flow>div{background:#e8f4ed;border:1px solid #a8c9b8;border-radius:9px;padding:12px}.conditional-flow>div:last-child{background:#e9f2fb;border-color:#acc8de}.conditional-flow>span{align-self:center;font-size:1.55em}.conditional-flow strong{display:block}.conditional-flow p{margin:.35em 0}.student-text{border-left:4px solid #126576;padding:8px 12px}.student-text p{margin:.62em 0}.future-card .inline-translation{margin:-.2em 0 .65em;padding-left:.7em;border-left:2px solid #aac4cb}.inline-translation summary{cursor:pointer;font-size:.92em;color:#14596a}.inline-translation>p{margin:.12em 0 .5em}.reading-controls .sound{margin:8px 0}.next-step{margin-top:12px}[hidden]{display:none!important}@media(max-width:520px){.conditional-flow{grid-template-columns:1fr}.conditional-flow>span{text-align:center}.conditional-flow>span::after{content:' ↓'}.conditional-flow>span{font-size:0}.conditional-flow>span::after{font-size:1.2rem}}
 </style></head>
 <body><a class="skip" href="#work">Ugrás a tananyaghoz</a><header><div class="wrap mast"><h1 lang="en">2B · Green Team</h1></div></header><main id="work" tabindex="-1">
 <a href="./index.html">← Vissza az Angolapp leckéihez</a><div class="intro"><p>Környezetvédelem · első típusú feltételes mondat</p></div><section class="future-card" id="app"></section><p class="note">8. osztály · név és belépés nélkül. Saját feladatok és hangszövegek a 2B témájához.</p></main>
@@ -52,9 +52,15 @@ function home(){
   sel.value=mode;sel.onchange=()=>mode=sel.value;
   button('Kezdem az olvasással',learn).className='primary';
 }
+function inlineTranslation(hu,parent){
+  if(!hu)return;
+  const d=add('details','',parent);d.className='inline-translation';
+  add('summary','Magyarul',d);add('p',hu,d).lang='hu';
+  d.open=mode==='btmn'||mode==='sni';
+}
 function pronunciation(index, parent){
   const [en, phon, hu]=voiceLines[index], p=add('div','',parent);p.className='row';
-  const w=add('p',en,p);w.className='en';w.lang='en-GB';if(hu)add('p',hu,p);
+  const w=add('p',en,p);w.className='en';w.lang='en-GB';inlineTranslation(hu,p);
   const buttons=add('div','',p);buttons.className='sound';
   const toggle=button('Kiejtés',()=>{note.hidden=!note.hidden;toggle.setAttribute('aria-expanded',String(!note.hidden))},buttons);
   toggle.setAttribute('aria-expanded','false');
@@ -70,24 +76,30 @@ const mainTranslation=[
   'Ebédidőben megnézik, melyik osztály takarította meg a legtöbb vizet.'
 ];
 function textParts(text){return text.match(/[^.!?]+[.!?]?/g).map(x=>x.trim()).filter(Boolean)}
-function storyText(parent){
+const ninaTranslation=[
+  'Nina egy művészeti kiállítást tervez.',
+  'Régi palackkupakokból halat készít.',
+  'Ha a diákok hétfőn tiszta kupakokat hoznak, Nina péntek előtt be tudja fejezni a halat.',
+  'Nincs szüksége műanyag zacskókra.',
+  'A kiállítás után a diákok a megmaradt kupakokat egy szelektív gyűjtődobozba teszik.'
+];
+function storyText(parent,index=14,translations=mainTranslation){
   const block=add('div','',parent);block.className='reading-controls';
   const display=add('div','',block);display.className='student-text';
-  const en=textParts(voiceLines[14][0]), phon=textParts(voiceLines[14][1]), phonRows=[];
+  const en=textParts(voiceLines[index][0]), phon=textParts(voiceLines[index][1]), phonRows=[];
   en.forEach((line,n)=>{
     const row=add('div','',display);
     const p=add('p',line,row);p.lang='en-GB';p.className='en';
+    inlineTranslation(translations[n],row);
     const ph=add('p',phon[n],row);ph.hidden=true;ph.className='phon';phonRows.push(ph);
-    if(mode==='sni')add('p',mainTranslation[n],row);
   });
   const controls=add('div','',block);controls.className='sound';
   const stat=add('p','',block);stat.setAttribute('role','status');
-  button('🔊 Szöveg felolvasása',()=>playLine(14,1,stat,()=>stat.textContent='A felolvasás véget ért.'),controls);
-  button('Lassabban',()=>playLine(14,.8,stat,()=>stat.textContent='A felolvasás véget ért.'),controls);
+  button('🔊 Szöveg felolvasása',()=>playLine(index,1,stat,()=>stat.textContent='A felolvasás véget ért.'),controls);
+  button('Lassabban',()=>playLine(index,.8,stat,()=>stat.textContent='A felolvasás véget ért.'),controls);
   button('Megállítom',()=>{stop();stat.textContent='A lejátszás megállt.'},controls);
   const k=button('Kiejtés magyar betűkkel',()=>{const show=phonRows[0].hidden;phonRows.forEach(p=>p.hidden=!show);k.setAttribute('aria-expanded',String(show))},controls);
   k.setAttribute('aria-expanded','false');
-  if(mode!=='sni'){const d=add('details','',block);add('summary','Magyar jelentés',d);mainTranslation.forEach(line=>add('p',line,d));if(mode==='btmn')d.open=true}
 }
 function learn(){
   page('1. Olvasd és hallgasd meg!');
@@ -155,7 +167,7 @@ function show(){
   function submit(opt,skip=false){if(locked||(!ready&&!skip))return;locked=true;stop();const ok=opt===correct;const counted=!skip&&!reading;if(counted){scored++;score+=Number(ok)}else skips++;review.push({i,ok,counted});
     [...(kind==='l'?controls.querySelectorAll('button'):[]),...choiceButtons].forEach(b=>b.disabled=true);
     status.textContent=(skip?'Kihagytad.':ok?'✓ Helyes!':'Helyes válasz: '+correct)+' '+(skip?'':why);
-    if(kind==='l'&&i===15){const d=add('details');add('summary','A hallott szöveg és kiejtése',d);pronunciation(14+clip,d)}
+    if(kind==='l'&&i===15){const d=add('details');add('summary','A hallott szöveg és kiejtése',d);storyText(d,14+clip,ninaTranslation)}
     button('Következő feladat',()=>{i++;show()}).className='primary';
   }
 }
