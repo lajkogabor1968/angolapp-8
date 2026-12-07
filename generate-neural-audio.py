@@ -35,6 +35,12 @@ const green=fs.readFileSync('environment-2b.html','utf8');
 const greenLines=green.match(/^const voiceLines=(.+);$/m);
 if(!greenLines)throw new Error('Missing Unit 2B audio text');
 JSON.parse(greenLines[1]).forEach((row,i)=>tasks['2b/line'+i+'.mp3']=row[0]);
+const greenStudy=JSON.parse(greenLines[1]);
+for (const index of [14,15]){
+ const sentences=greenStudy[index][0].match(/[^.!?]+[.!?]?/g).map(s=>s.trim()).filter(Boolean);
+ if(sentences.length!==(index===14?4:5))throw new Error('Unexpected Unit 2B sentence count');
+ sentences.forEach((text,i)=>tasks['2b/sentence'+index+'-'+i+'.mp3']=text);
+}
 console.log(JSON.stringify(tasks));
 """
 tasks=json.loads(subprocess.check_output(['node','-e',js],cwd=root,text=True))
