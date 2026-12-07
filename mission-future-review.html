@@ -6,7 +6,7 @@ const grammar=[["She usually ___ her room on Saturday.","tidies","tidy","is tidy
 let queue=[],i=0,score=0,counts={},leaves=0,playing=null,running=false,locked=false,mode='normal',unheard=0,legacyListening=false;
 const key='mission-future-review-20261203-attempt';
 function saveAttempt(done=false){localStorage.setItem(key,JSON.stringify({queue,i,score,counts,leaves,mode,locked,done,unheard,listeningGate:true,legacyListening}));}
-function leave(){if(running){leaves++;saveAttempt();}}
+function leave(){if(running){leaves++;renderStatus();saveAttempt();}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
 window.addEventListener('pagehide',()=>{if(!document.hidden)leave()});
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue&&running){running=false;stopAudio();location.reload()}});
@@ -14,7 +14,7 @@ function stopAudio(){const a=playing;playing=null;if(a)a.pause()}
 function finish(persist=true){
   running=false;stopAudio();$('start').hidden=true;$('game').hidden=true;$('end').hidden=false;
   const incomplete=legacyListening||unheard>0;
-  let result=incomplete?'Nincs teljes értékű összeredmény.':score+'/'+queue.length+' pont · '+Math.round(100*score/queue.length)+'%';
+  let result=incomplete?'Nincs teljes értékű összeredmény.':gradeSummary(score,queue.length);
   const warning=legacyListening?'<p>Korábbi kitöltés: a lejátszás nem volt ellenőrizve. A hallásértési pontot és az összesített eredményt ne használd értékelésre.</p>':unheard?'<p>Hanghiba miatt nem értékelt hallásértési feladat: '+unheard+'.</p>':'';
   $('end').innerHTML='<h2>Küldetés lezárva</h2><p><strong>Tanulási mód: '+({normal:'NORMÁL',sni:'SNI',btmn:'BTMN'}[mode]||'Ismeretlen')+'</strong></p><h3>'+result+'</h3>'+warning+Object.entries(counts).filter(([k])=>!legacyListening||k!=='Hallásértés').map(([k,v])=>'<p>'+k+': '+v[0]+'/'+v[1]+(k==='Hallásértés'&&unheard?' értékelt feladat':'')+'</p>').join('')+'<p>Oldalelhagyások: '+leaves+'</p><p>A teszt már nem tölthető ki újra ezen a böngészőn. Mutasd meg az eredményt a tanárnak!</p><a href="index.html">Vissza az Angolappba</a>';
   if(persist)saveAttempt(true);
@@ -22,9 +22,20 @@ function finish(persist=true){
 
 function make(row,kind,extra={}){return {prompt:row[0],correct:row[1],options:row.slice(1),kind,...extra}}
 $('go').onclick=()=>{if(localStorage.getItem(key)){location.reload();return;}mode=$('mode').value;let n=mode==='normal'?8:mode==='btmn'?6:4;let vocab=lessons.flatMap(l=>l.vocab);let words=shuffle(vocab).slice(0,n).map((v,j)=>{let reverse=j%2===1,k=reverse?0:1;return make([(reverse?'Hogyan mondod angolul? ':'Mit jelent? ')+v[1-k],v[k],...shuffle([...new Set(vocab.map(x=>x[k]).filter(x=>x!==v[k]))]).slice(0,2)],'Szókincs')});let listen=lessons.flatMap(l=>l.listen.map((x,j)=>make(x.slice(1),'Hallásértés',{audio:'audio/neural-v1/'+l.id+'/listen'+j+'.mp3',script:x[0]})));queue=[...reading.slice(0,n).map(x=>make(x,'Szövegértés',{passage:story})),...words,...shuffle(grammar).slice(0,n+ (mode==='normal'?4:2)).map(x=>make(x,'Nyelvtan')),...shuffle(listen).slice(0,n)];running=true;$('start').hidden=true;$('game').hidden=false;saveAttempt();show()};
+function gradeSummary(points,max){
+  const pct=max?100*points/max:0;
+  const grade=pct>=90?5:pct>=75?4:pct>=60?3:pct>=40?2:1;
+  const next=[40,60,75,90][grade-1];
+  return points+'/'+max+' pont · '+pct.toFixed(1)+'% · Jegyjavaslat: '+grade+' (40/60/75/90%; '+(next?'következő jegy: '+next+'%':'legmagasabb jegy')+'; a tanár dönt)';
+}
+function renderStatus(){
+  const completed=Math.min(queue.length,i+Number(locked));
+  $('status').textContent=gradeSummary(score,queue.length)+' · Feldolgozva: '+completed+'/'+queue.length+' ('+Math.round(100*completed/queue.length)+'%) · Oldalelhagyás: '+leaves;
+  $('progress').value=completed;
+}
 function show(){
   stopAudio();locked=false;const q=queue[i];let heard=!q.audio;
-  $('status').textContent=(i+1)+' / '+queue.length+' · '+score+' pont';
+  renderStatus();
   $('progress').max=queue.length;$('progress').value=i;$('heading').textContent=q.kind;
   $('passage').textContent=q.passage||'';$('question').textContent=q.prompt;$('feedback').textContent='';
   $('next').hidden=true;$('sound').replaceChildren();$('answers').replaceChildren();
@@ -41,7 +52,7 @@ function show(){
     }
     for(const el of $('answers').children){el.disabled=true;if(!skip&&el.textContent===q.correct)el.style.background='#ccebdc'}
     for(const el of $('sound').querySelectorAll('button'))el.disabled=true;
-    $('next').hidden=false;saveAttempt();
+    $('next').hidden=false;renderStatus();saveAttempt();
   }
 
   if(q.audio){
