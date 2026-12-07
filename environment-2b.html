@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2B · Green Team | AngolApp 8.</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15382f;background:#eef7f1;font:1.08rem/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}a{color:#0a5847}section{border:1px solid #a9cab9;background:white;border-radius:14px;padding:clamp(16px,4vw,27px);margin:14px 0}h1,h2,h3{line-height:1.22}h1{font-size:clamp(1.7rem,5vw,2.4rem)}button,select{font:inherit;padding:9px 13px;border:1px solid #548173;border-radius:9px;background:white;color:#15382f;min-height:44px;cursor:pointer;margin:4px 4px 4px 0}button.primary{background:#125b49;color:white}button:disabled{opacity:.55;cursor:default}.choice{display:block;width:100%;text-align:left}.note{font-size:.92em}progress{width:100%;accent-color:#125b49}.sni{font-size:1.19em}.sni button{min-height:52px}.help{background:#edf6f1;padding:10px;border-radius:8px}summary{cursor:pointer;padding:7px 0}:focus-visible{outline:3px solid #a34a10;outline-offset:3px}ol{padding-left:24px}li{margin:5px 0}blockquote{margin:8px 0;padding-left:13px;border-left:3px solid #79a696}
+</style></head>
+<body><main><a href="./index.html">← AngolApp 8.</a><h1 lang="en">2B · Green Team</h1><p>Környezetvédelem · első típusú feltételes mondat</p><section id="app"></section><p class="note">8. osztály · név és belépés nélkül. Saját feladatok és hangszövegek a 2B témájához.</p></main>
+<script>
+'use strict';
+const app=document.getElementById('app'), labels={normal:'Normál',btmn:'BTMN',sni:'SNI'};
+let mode='normal',i=0,score=0,scored=0,skips=0,token=0,review=[];
+const clips=[
+"Maya and Leo are preparing for Green Friday. If the weather is good, they will cycle to school. Leo wants to give out paper cups, but Maya asks everyone to bring a reusable bottle. At lunchtime, they will check which class has saved the most water.",
+"Nina is planning an art display. She will make a fish from old bottle caps. If the students bring clean caps on Monday, she can finish the fish before Friday. She doesn't need plastic bags. After the display, the students will put the leftover caps in a recycling box."
+];
+const Q=[
+['v','Take a ___ bottle instead of buying a new one.','reusable','broken','dirty','A palackot többször is használod.','Reusable = újra használható.'],
+['v','We can save energy if we turn off the ___.','lights','trees','bins','Mi világít a teremben?','A lámpák lekapcsolásával energiát takarítunk meg.'],
+['v','Using ___ transport can mean fewer cars on the road.','public','plastic','private','Például közös buszjárat.','A public transport tömegközlekedést jelent.'],
+['v','Put empty bottles in the right bin so we can ___ them.','recycle','waste','pollute','Az anyagukból új termék készülhet.','Recycle = újrahasznosít.'],
+['v','We picked up ___ next to the river.','litter','water','air','Eldobált szemétre gondolj.','Litter = eldobált szemét; pick up litter = szemetet szed.'],
+['g','If we ___ trees, our street will be cooler.','plant','will plant','planted','Az if-es részben itt jelen idő van.','If we plant: az if után itt egyszerű jelen idő kell.'],
+['g','If it ___ tomorrow, we will work indoors.','rains','will rain','rain','It után jelen időben -s kell.','If it rains: egyszerű jelen idő, it mellett -s végződéssel.'],
+['g','If you bring an old jar, you ___ use it for the project.','can','are','to','A második részben lehetőséget fejezünk ki.','Can + alapige: lehetőséget fejez ki.'],
+['g','If you leave the room, ___ the lights.','turn off','turns off','turning off','Ez közvetlen utasítás.','Utasításnál az alapigével kezdünk: turn off.'],
+['g','If people keep throwing rubbish into the river, the water ___ dirtier.','will get','will gets','getting','Will után az alapige áll.','A következményhez will + alapige: will get.'],
+['g','If we ___ less water, we will have more for the garden.','use','will use','using','Az if-es részben az egyszerű jelen kell.','If we use less water: a feltételben nincs will.'],
+['g','Which sentence is correct?','If we cycle, we will use less fuel.','If we will cycle, we use less fuel.','If we cycling, we will use less fuel.','Feltétel: if + egyszerű jelen.','A feltételben cycle, a következményben will use a helyes.'],
+['l','How will Maya and Leo get to school if the weather is good?','By bike.','By bus.','By car.','A közlekedési eszközt keresd.','They will cycle = biciklivel mennek.',0],
+['l','What does Maya ask everyone to bring?','A reusable bottle.','A paper cup.','A lunch box.','Miből ihatnak?','Maya asks for a reusable bottle.',0],
+['l','What will Nina make from old bottle caps?','A fish.','A bird.','A boat.','Egy vízi állatot keresünk.','Nina will make a fish.',1],
+['l','When do the students need to bring clean caps?','On Monday.','On Friday.','On Sunday.','Melyik napon kérik a kupakokat?','Monday a kupakok napja; Friday a befejezés határideje.',1]
+];
+const sections={v:'Vocabulary · Zöld szavak',g:'Grammar · Ha…, akkor…',l:'Listening · Hallásértés'};
+const add=(tag,t='',p=app)=>{const n=document.createElement(tag);n.textContent=t;p.append(n);return n};
+function button(t,fn,p=app){const b=add('button',t,p);b.type='button';b.onclick=fn;return b}
+function stop(){token++;window.speechSynthesis?.cancel()}
+window.addEventListener('pagehide',stop);
+function page(t){stop();app.replaceChildren();app.classList.toggle('sni',mode==='sni');const h=add('h2',t);h.tabIndex=-1;h.focus({preventScroll:true})}
+function home(){page('A küldetésetek: Green Friday');add('p','Tervezzetek környezetbarát napot az iskolában! A végén a pároddal mondjátok el, min változtatnátok.');add('p','5 szókincs-, 7 nyelvtani és 4 hallásértési kérdés. Mindhárom módban ugyanannyi feladat van.');const l=add('label','Tanulási mód: '), sel=add('select','',l);sel.setAttribute('aria-label','Tanulási mód');Object.entries(labels).forEach(([v,t])=>add('option',t,sel).value=v);sel.value=mode;sel.onchange=()=>mode=sel.value;button('Mutasd a példákat',learn).className='primary';const p=add('p');const a=add('a','Tanári nézet: pontos feladatok, megoldások és két felolvasószöveg',p);a.href='?nezet=tanari'}
+function learn(){page('Így mondd el, mi történik, ha…');add('p','Ha valami tényleg megtörténhet, az if után egyszerű jelen időt használunk. A másik részben jöhet a will, a can vagy egy utasítás.');for(const [en,hu] of [['If we walk to school, we will use less fuel.','Ha gyalog megyünk, kevesebb üzemanyagot használunk.'],['If you bring a jar, we can reuse it.','Ha hozol egy befőttesüveget, újra felhasználhatjuk.'],['If you see litter, pick it up.','Ha szemetet látsz, szedd fel!']]){add('blockquote',en).lang='en';add('p',hu)}add('p','Szavak: litter = eldobált szemét · reuse = újra felhasznál · waste = pazarol · save = takarékoskodik, megspórol.');button('Indul a 16 feladat',()=>{i=0;score=0;scored=0;skips=0;review=[];show()}).className='primary';button('Vissza',home)}
+function speak(en,rate,status,done,fail){stop();const id=token, synth=window.speechSynthesis;const voices=synth?.getVoices()||[];const voice=voices.find(v=>/emma/i.test(v.name)&&/^en[-_]/i.test(v.lang))||voices.find(v=>/^en-GB$/i.test(v.lang))||voices.find(v=>/^en[-_]/i.test(v.lang));if(!voice||!window.SpeechSynthesisUtterance){status.textContent='Nincs angol hang ezen az eszközön. A tanár felolvashatja, vagy válaszd az olvasási segítséget.';fail();return}const u=new SpeechSynthesisUtterance(en);u.voice=voice;u.lang=voice.lang;u.rate=rate;u.onend=()=>{if(token===id)done()};u.onerror=()=>{if(token===id){status.textContent='A hang nem szólalt meg. Próbáld újra, vagy válaszd az olvasási segítséget.';fail()}};status.textContent='Lejátszás: '+voice.name+' (a készülék angol hangja).';try{synth.speak(u)}catch{u.onerror()}}
+function show(){
+  if(i===Q.length){finish();return}
+  const [kind,prompt,correct,w1,w2,hint,why,clip]=Q[i];page(sections[kind]);add('p','Feladat: '+(i+1)+' / '+Q.length);const bar=add('progress');bar.max=Q.length;bar.value=i;bar.setAttribute('aria-label','Elvégzett feladatok');const heading=add('h3',prompt);heading.lang='en';
+  let choiceButtons=[],ready=kind!=='l',reading=false,locked=false;
+  const status=add('p');status.setAttribute('role','status');
+  const controls=add('div');
+  const setReady=()=>{if(!locked){ready=true;choiceButtons.forEach(b=>b.disabled=false)}};
+  if(kind==='l'){
+    status.textContent='Előbb hallgasd végig a szöveget!';
+    const sound=rate=>speak(clips[clip],rate,status,()=>{status.textContent='A hang véget ért. Most válaszolj!';setReady()},()=>{});
+    button('🔊 Meghallgatom',()=>sound(1),controls);button('Lassabban',()=>sound(.8),controls);button('Megállítom',()=>{stop();status.textContent=ready?'Választhatsz.':'A lejátszás megállt.'},controls);
+    button('A tanár felolvasta',()=>{stop();status.textContent='Most válaszolj a hallottak alapján!';setReady()},controls);
+    button('Olvasási segítség (pont nélkül)',()=>{if(reading)return;stop();reading=true;add('blockquote',clips[clip],controls).lang='en';status.textContent='Olvasási gyakorlás: ez nem számít hallásértési pontnak.';setReady()},controls);
+    button('Most kihagyom',()=>submit(null,true),controls);
+  }
+  if(mode==='sni')add('p','Tipp: '+hint).className='help';else if(mode==='btmn'){const d=add('details');add('summary','Kérek egy tippet',d);add('p',hint,d)}
+  const choices=add('div');
+  const opts=mode==='sni'?[correct,w1]:[correct,w1,w2];
+  for(let n=opts.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[opts[n],opts[j]]=[opts[j],opts[n]]}
+  for(const opt of opts){const b=button(opt,()=>submit(opt),choices);b.className='choice';b.lang='en';b.disabled=!ready;choiceButtons.push(b)}
+  function submit(opt,skip=false){if(locked||(!ready&&!skip))return;locked=true;stop();const ok=opt===correct;const counted=!skip&&!reading;if(counted){scored++;score+=Number(ok)}else skips++;review.push({i,ok,counted});
+    [...controls.querySelectorAll('button'),...choiceButtons].forEach(b=>b.disabled=true);
+    status.textContent=(skip?'Kihagytad.':ok?'✓ Helyes!':'Helyes válasz: '+correct)+' '+(skip?'':why);
+    button('Következő feladat',()=>{i++;show()}).className='primary';
+  }
+}
+function finish(){page('Küldetés kész!');add('p',labels[mode]+' · '+score+' / '+scored+' pont az értékelt feladatokból. '+(skips?'Nem értékelt (kihagyott vagy olvasással megoldott): '+skips+'.':''));for(const [k,t] of Object.entries(sections)){const list=review.filter(r=>Q[r.i][0]===k&&r.counted);add('p',t+': '+(list.length?list.filter(r=>r.ok).length+' / '+list.length:'nem értékelt'))}
+add('h3','Páros beszéd: Zöld iskola');add('p','Válasszatok egy gondot: sok eldobható pohár, égve maradt lámpák vagy autós iskolába járás. Mondjatok három feltételes mondatot: egy következményt will-lel, egy lehetőséget can-nel és egy utasítást.');const d=add('details');add('summary','Angol indítómondatok',d);add('p','If we …, we will … . / If you …, you can … . / If you …, please … .',d).lang='en';add('p','Kilépőkártya: írd le, melyik ötletet próbálnád ki a héten és miért.');button('Újrakezdés',home)}
+function teacher(){page('Tanári nézet · 2B');add('p','Javasolt órai bontás: 6 perc ráhangolás, 8 perc szókincs, 10 perc nyelvtan, 9 perc hallásértés, 8 perc páros beszéd, 4 perc kilépőkártya. Becsült idő, nem osztályteremben mért.');add('p','A 16 kérdés sorrendje rögzített, a válaszlehetőségeké változik. Normál: 3 válasz; BTMN: 3 válasz és nyitható tipp; SNI: 2 válasz, látható tipp, nagyobb vezérlők. Helyes első válasz: 1 pont; olvasással helyettesített és kihagyott hallásértés nem számít az értékelt pontok közé.');
+add('h3','Az eredeti felolvasószövegek');for(let n=0;n<clips.length;n++){const d=add('details');add('summary','Felolvasás '+(n+1)+'.',d);add('blockquote',clips[n],d).lang='en'}const list=add('ol');for(const [k,p,c,w1,w2,h,why] of Q){const it=add('li',p,list);add('p','Helyes: '+c+' | További válaszok: '+w1+' / '+w2,it);add('p','Tipp: '+h+' Magyarázat: '+why,it)}const a=add('a','Tanulói oldal');a.href='./environment-2b.html'}
+if(new URLSearchParams(location.search).get('nezet')==='tanari')teacher();else home();
+</script></body></html>
