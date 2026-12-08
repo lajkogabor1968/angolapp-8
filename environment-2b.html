@@ -5,6 +5,7 @@ main{max-width:850px;margin:20px auto;padding:16px} .future-card{background:whit
 
 main{width:100%;margin-top:16px}main>a{color:var(--ink)}.future-card h3{margin-top:12px}.future-card .choice{display:block;width:100%;margin:8px 0;text-align:left}.future-card .sni,.future-card.sni{font-size:1.2em;line-height:1.65}.future-card.sni button{min-height:54px}.future-card blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid #126576;background:#edf5f7}.future-card ol{padding-left:24px}.future-card li+li{margin-top:12px}.future-card .help{padding:9px 14px;background:#f1f6ef;border-radius:9px}.future-card [role=status]:empty{display:none}.future-card [role=status]{font-weight:650;margin-top:12px}.future-card details summary{min-height:32px}.note{font-size:.92em}
 .conditional-flow{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px;margin:12px 0}.conditional-flow>div{background:#e8f4ed;border:1px solid #a8c9b8;border-radius:9px;padding:12px}.conditional-flow>div:last-child{background:#e9f2fb;border-color:#acc8de}.conditional-flow>span{align-self:center;font-size:1.55em}.conditional-flow strong{display:block}.conditional-flow p{margin:.35em 0}.student-text{border-left:4px solid #126576;padding:8px 12px}.student-text p{margin:.62em 0}.future-card .inline-translation{margin:-.2em 0 .65em;padding-left:.7em;border-left:2px solid #aac4cb}.inline-translation summary{cursor:pointer;font-size:.92em;color:#14596a}.inline-translation>p{margin:.12em 0 .5em}.reading-controls .sound{margin:8px 0}.future-card .sentence-audio-tools input{display:inline;width:auto;margin:0 6px 0 0}.student-text>div+div{border-top:1px solid #d5e3e7;margin-top:8px}.next-step{margin-top:12px}[hidden]{display:none!important}@media(max-width:520px){.conditional-flow{grid-template-columns:1fr}.conditional-flow>span{text-align:center}.conditional-flow>span::after{content:' ↓'}.conditional-flow>span{font-size:0}.conditional-flow>span::after{font-size:1.2rem}}
+.pair-clue{border:2px solid #126576;border-radius:12px;padding:12px;background:#f1f7f8}.pair-clue>div+div{border-top:1px solid #a9c5cd;margin-top:12px}.pair-clue .en{font-weight:700}
 </style></head>
 <body><a class="skip" href="#work">Ugrás a tananyaghoz</a><header><div class="wrap mast"><h1 lang="en">2B · Green Team</h1></div></header><main id="work" tabindex="-1">
 <a href="./index.html">← Vissza az Angolapp leckéihez</a><div class="intro"><p>Környezetvédelem · első típusú feltételes mondat</p></div><section class="future-card" id="app"></section><p class="note">8. osztály · név és belépés nélkül. Saját feladatok és hangszövegek a 2B témájához.</p></main>
@@ -51,6 +52,51 @@ function home(){
   Object.entries(labels).forEach(([v,t])=>add('option',t,sel).value=v);
   sel.value=mode;sel.onchange=()=>mode=sel.value;
   button('Kezdem az olvasással',learn).className='primary';
+  button('Páros próba: két titkos kártya',pairStart);
+}
+const pairClues=[
+ [['The road may be dry or wet.','Dö ród méj bí dráj ó vet.','Az út lehet száraz vagy vizes.'],['Bikes can slip on wet roads.','Bájksz kön szlip on vet ródz.','A biciklik megcsúszhatnak a vizes úton.']],
+ [['We can cycle to school.','Ví kön szájköl tö szkúl.','Biciklivel mehetünk iskolába.'],['We can walk together.','Ví kön vók tögede.','Együtt mehetünk gyalog.']]
+];
+function pairLine([en,phon,hu],parent){
+ const row=add('div','',parent);add('p',en,row).lang='en-GB';inlineTranslation(hu,row);
+ const d=add('details','',row);add('summary','Kiejtés magyar betűkkel',d);add('p',phon,d);d.open=mode==='sni';
+ const status=add('p','',row);status.setAttribute('role','status');
+ button('🔊 Felolvasás',()=>speak(en,mode==='sni'?.8:1,status,()=>status.textContent='Vége a mondatnak.',()=>status.textContent='Ezen a készüléken nincs angol felolvasás. A kiejtést a mondat alatt találod.'),row);
+}
+function pairStart(){
+ page('Páros próba · Két titkos kártya');
+ add('p','Zöld pénteken két útiterv kell. Az útviszonyokról és a lehetőségekről külön kártyán kaptok információt. Az egyikőtök az útról tud valamit, a másik a lehetőségekről. A kártyát ne mutassátok meg, mondjátok el angolul!');
+ add('p','Egy tablet is elég. Nincs időkorlát, nem jár pont.');
+ button('Ketten vagyunk',()=>pairPass(0)).className='primary';
+ button('Egyedül gyakorlok',()=>pairCard(0,true));button('Vissza a leckéhez',home);
+}
+function pairPass(n){
+ page(n===0?'Add a tabletet az A játékosnak!':'Most add át a tabletet a B játékosnak!');
+ add('p','Az előző kártya már nincs a képernyőn. Csak az olvassa a következőt, akinél a tablet van.');
+ button('Kinyitom a '+(n===0?'saját A':'saját B')+' kártyámat',()=>pairCard(n,false)).className='primary';
+ button('Vissza a páros próba elejére',pairStart);
+}
+function pairCard(n,solo){
+ page((n===0?'A · Útfigyelő':'B · Útválasztó')+(solo?' · Egyedül':' · Titkos kártya'));
+ add('p',solo?'Olvasd el, majd mondd ki angolul a két információt!':'Mondd el angolul a társadnak a két információt. A társad hallgasson, ne nézze a kártyát!');
+ const card=add('div');card.className='pair-clue';
+ pairClues[n].forEach(x=>pairLine(x,card));
+ button('Hang megállítása',stop);
+ button(n===0?(solo?'Jöhet a második kártya':'Elmondtam, átadom a tabletet'):'Megvan mindkét nyom, jöhet a terv',()=>n===0?(solo?pairCard(1,true):pairPass(1)):pairPlan(solo)).className='primary';
+}
+function pairPlan(solo){
+ page('Döntés · Két útiterv');
+ add('p',solo?'Használd mindkét kártya nyomát. Mondd el a két tervedet angolul!':'Egyezzetek meg a két tervben. Egyikőtök mondja el angolul, mi lesz száraz útnál, a másik, mi lesz vizes útnál.');
+ add('p','A terv akkor jó, ha mindkét úthelyzetre mondotok egy biztonságos választást, és a társatok érti, mikor melyiket választjátok. Egy másik ésszerű terv is elfogadható, ha meg tudjátok indokolni.');
+ const help=add('details');add('summary','Kérek mondatindítót',help);
+ add('p','HA: If the road is … | AKKOR: we will … .',help).lang='en-GB';add('p','Az if-es részben itt „is” áll, nem „will be”. A következmény: we will vagy we’ll + ige.',help);
+ help.open=mode==='sni';
+ const model=add('details');add('summary','Már elmondtuk · megnézzük a mintát',model);
+ pairLine(['If the road is dry, we will cycle to school.','If dö ród iz dráj, ví vil szájköl tö szkúl.','Ha száraz az út, biciklivel megyünk iskolába.'],model);
+ pairLine(['If the road is wet, we will walk together.','If dö ród iz vet, ví vil vók tögede.','Ha vizes az út, együtt megyünk gyalog.'],model);
+ const checks=add('ul', '',model);['Mindkét helyzetre mondtunk tervet.','Az if-es részben jelen időt használtunk.','El tudjuk mondani, miért választottuk ezt.'].forEach(x=>add('li',x,checks));
+ button('Hang megállítása',stop);button('Új próba',pairStart);button('Vissza a leckéhez',home);
 }
 function inlineTranslation(hu,parent){
   if(!hu)return;
@@ -183,6 +229,6 @@ function show(){
   }
 }
 function finish(){page('Küldetés kész!');add('p',labels[mode]+' · '+score+' / '+scored+' pont az értékelt feladatokból. '+(skips?'Nem értékelt (kihagyott vagy olvasással megoldott): '+skips+'.':''));for(const [k,t] of Object.entries(sections)){const list=review.filter(r=>Q[r.i][0]===k&&r.counted);add('p',t+': '+(list.length?list.filter(r=>r.ok).length+' / '+list.length:'nem értékelt'))}
-add('h3','Páros beszéd: Zöld iskola');add('p','Válasszatok egy gondot: sok eldobható pohár, égve maradt lámpák vagy autós iskolába járás. Mondjatok három feltételes mondatot: egy következményt will-lel, egy lehetőséget can-nel és egy utasítást.');const d=add('details');add('summary','Angol indítómondatok',d);add('p','If we …, we will … . / If you …, you can … . / If you …, please … .',d).lang='en';add('p','Kilépőkártya: írd le, melyik ötletet próbálnád ki a héten és miért.');button('Újrakezdés',home)}
+button('Páros próba: két titkos kártya',pairStart);add('h3','Páros beszéd: Zöld iskola');add('p','Válasszatok egy gondot: sok eldobható pohár, égve maradt lámpák vagy autós iskolába járás. Mondjatok három feltételes mondatot: egy következményt will-lel, egy lehetőséget can-nel és egy utasítást.');const d=add('details');add('summary','Angol indítómondatok',d);add('p','If we …, we will … . / If you …, you can … . / If you …, please … .',d).lang='en';add('p','Kilépőkártya: írd le, melyik ötletet próbálnád ki a héten és miért.');button('Újrakezdés',home)}
 home();
 </script></body></html>
