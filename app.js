@@ -48,7 +48,7 @@ function stopAudio() {
   el('soundStatus').textContent = '';
 }
 let neuralPlayer=null;
-function play(trigger,group,from,to,id) {
+function play(trigger,group,from,to,id,onEnd) {
  const same=activeAudio===trigger;stopAudio();if(same)return;
  activeAudio=trigger;trigger.textContent=trigger.dataset.idle==='▶'?'■':'■ Leállítás';trigger.setAttribute('aria-label','Leállítás');
  const token=playback,lesson=lessons.find(l=>l.id===id);
@@ -57,7 +57,7 @@ function play(trigger,group,from,to,id) {
  let i=from;
  function next(){
   if(token!==playback)return;
-  if(i>to){stopAudio();return}
+  if(i>to){stopAudio();onEnd?.();return}
   const path=id+'/'+group+(whole?'full':i)+'.mp3';
   const urls=['audio/neural-v1/'+path,'https://raw.githubusercontent.com/lajkogabor1968/angolapp-8/main/audio/neural-v1/'+path];let attempt=0;
   function open(){
@@ -70,8 +70,8 @@ function play(trigger,group,from,to,id) {
   }open();
  }next();
 }
-function listenButton(group, from, to, caption, label, id=current().id) {
-  const b=button(caption,()=>play(b,group,from,to,id),'listen');
+function listenButton(group, from, to, caption, label, id=current().id,onEnd) {
+  const b=button(caption,()=>play(b,group,from,to,id,onEnd),'listen');
   b.dataset.idle=caption;
   b.dataset.label=label;
   b.setAttribute('aria-label',label);
@@ -307,8 +307,8 @@ function customPool(lesson,kind) {
   const limit=level==='sni'?2:level==='btmn'?3:Infinity;
   if(kind===0)return lesson.vocab.map((_,i)=>vocabItem(i,lesson));
   if(kind===1)return (level==='sni'?lesson.q.slice(0,4):lesson.q).map(q=>choices(q));
-  if(kind===2)return lesson.readQs.slice(0,level==='sni'?2:4).map(q=>choices(q,{read:true,lessonId:lesson.id}));
-  if(kind===3)return lesson.listen.slice(0,limit).map(([script,...q],i)=>choices(q,{audio:i,transcript:script,lessonId:lesson.id}));
+  if(kind===2)return [...competenceReading(lesson),...lesson.readQs.slice(0,level==='sni'?2:4).map(q=>choices(q,{read:true,lessonId:lesson.id}))];
+  if(kind===3)return [...lesson.listen.slice(0,limit).map(([script,...q],i)=>choices(q,{audio:i,transcript:script,lessonId:lesson.id})),...competenceListening(lesson)];
   return lesson.writing.slice(0,limit).map(writingItem);
 }
 function customItems() {
@@ -354,22 +354,22 @@ function questions() {
   if(tab===8)return customItems();
   if(tab===9)return wb8Items();
   const l=current(), easy=level==='sni', mid=level==='btmn';
-  const comprehension=l.readQs.slice(0,easy?2:4).map(row=>choices(row,{read:true}));
-  const listening=l.listen.slice(0,easy?2:3).map(([script,...row],i)=>choices(row,{audio:i,transcript:script}));
+  const comprehension=[...competenceReading(l),...l.readQs.slice(0,easy?2:4).map(row=>choices(row,{read:true,lessonId:l.id}))];
+  const listening=[...l.listen.slice(0,easy?2:3).map(([script,...row],i)=>choices(row,{audio:i,transcript:script,lessonId:l.id})),...competenceListening(l)];
   const writing=l.writing.slice(0,easy?2:mid?3:l.writing.length).map(writingItem);
   const vocab=l.vocab.map((_,i)=>vocabItem(i));
   const gram=l.q.map(row=>choices(row));
   if(tab===3) return comprehension;
   if(tab===4) return listening;
   if(tab===5) return writing;
-  if(tab===6) return shuffled([...shuffled(vocab).slice(0,easy?3:mid?5:7),...shuffled(gram.slice(0,easy?4:gram.length)).slice(0,easy?2:mid?4:6)]);
-  return shuffled([...shuffled(comprehension).slice(0,easy?1:2),...shuffled(listening).slice(0,easy?1:2),...shuffled(writing).slice(0,easy?1:2),...shuffled(vocab).slice(0,easy?1:mid?2:3),...shuffled(easy?gram.slice(0,4):gram).slice(0,easy?2:mid?3:4)]);
+  if(tab===6) return shuffled([...competenceReading(l),...shuffled(listening.filter(q=>!q.competencyKind)).slice(0,easy?1:2),...competenceListening(l),...shuffled(vocab).slice(0,easy?2:mid?3:4),...shuffled(gram.slice(0,easy?4:gram.length)).slice(0,easy?2:mid?3:4)]);
+  return shuffled([...competenceReading(l),...shuffled(listening.filter(q=>!q.competencyKind)).slice(0,easy?1:2),...competenceListening(l),...shuffled(writing).slice(0,easy?1:2),...shuffled(vocab).slice(0,easy?1:mid?2:3),...shuffled(easy?gram.slice(0,4):gram).slice(0,easy?2:mid?3:4)]);
 }
 const infos=[
   'Olvasd el a szöveget, majd válaszolj!',
   'Hallgasd meg a részletet, majd válassz!',
   'Írd be a választ angolul!',
-  'Gyakorold a szavakat és a nyelvtant!',
+  'Gyakorold a rövid olvasott és hallott szövegek értelmezését, a szókincset és a nyelvtant!',
   'Az elsőre helyes válaszokért jár pont.'
 ];
 function introduction() {
@@ -414,9 +414,11 @@ function show() {
   }
 
   const label=node('p',q.prompt,'question');label.id='taskPrompt';content.append(label);if(level!=='normal'){const h=level==='sni'?content:detail('Hogyan kezdjem?',content);h.append(node('p',q.options?'Olvasd el a kérdést. Nézd meg a válaszokat. Koppints a helyesre.':'Írd be a hiányzó választ, majd nyomd meg az Ellenőrzés gombot.','note'));if(q.hint)h.append(node('p',q.hint,'note'));}
+  let heard=q.audio===undefined||!!round.solved;
   if(q.audio!==undefined){
     const bar=node('div',undefined,'reader-tools');
-    bar.append(listenButton('listen',q.audio,q.audio,'▶ Meghallgatás','Hangrészlet meghallgatása',q.lessonId),speedSwitch());
+    const note=node('p','Hallgasd végig a hangot, utána válaszolhatsz.','note');
+    bar.append(listenButton('listen',q.audio,q.audio,'▶ Meghallgatás','Hangrészlet meghallgatása',q.lessonId,()=>{heard=true;if(!round.solved)box.querySelectorAll('button').forEach(b=>b.disabled=false);note.textContent='Most válaszolhatsz.'}),speedSwitch());bar.append(note);
     content.append(bar);
   }
   if(q.wordAudio!==undefined){
@@ -428,7 +430,7 @@ function show() {
   feedback.setAttribute('role','status');content.append(box,feedback,actions);
   let completed=!!round.solved, check, input;
   function done(correct, revealed=false) {
-    if(completed)return;
+    if(completed||!heard)return;
     if(!correct) {
       if(round.attempts++===0){round.missed.push(q);if(q.wordKey){const hard=difficultWords();hard[q.wordKey]=true;save('vocabDifficult',hard);}}
       saveRound();feedback.className='retry';feedback.textContent='Még nem pontos. Próbáld újra!';
@@ -449,7 +451,7 @@ function show() {
     actions.firstChild.focus({preventScroll:true});
   }
   if(q.options) {
-    q.options.forEach(s=>{const b=button(s,()=>{const correct=s===q.answer;if(!correct)b.disabled=true;done(correct);});box.append(b);});
+    q.options.forEach(s=>{const b=button(s,()=>{const correct=s===q.answer;if(!correct)b.disabled=true;done(correct);});b.disabled=!heard;box.append(b);});
   } else {
     input=node('input');input.setAttribute('aria-labelledby','taskPrompt');input.lang='en';input.autocomplete='off';input.spellcheck=false;
     check=()=>{if(!input.value.trim()){feedback.textContent='Először írj be egy választ.';input.focus();return;}
@@ -494,5 +496,17 @@ const directParams=new URLSearchParams(location.search);
 const directUnit=lessons.findIndex(l=>l.id===directParams.get('lecke'));
 if(directUnit>=0){unit=directUnit;const requestedTab=Number(directParams.get('feladat'));if(Number.isInteger(requestedTab)&&[0,1,2,3,4,5,6,7,9].includes(requestedTab))tab=requestedTab;}
 if(['normal','btmn','sni'].includes(directParams.get('mode'))){level=directParams.get('mode');persistLearningMode(level);const u=new URL(location.href);u.searchParams.delete('mode');history.replaceState(null,'',u.href);}
+// 2026-12-10: életközeli kompetenciafejlesztés, eredeti hangfájlok megőrzésével.
+const competencyContexts20261210={"hello":["Hi Sam! I usually cycle to school, but my bike broke yesterday. I'm taking the bus today. It leaves at 7:20, so I'll meet you at school.","How is the writer travelling today?","By bus.","By bike.","On foot.","Why has the plan changed?","The bike broke yesterday.","The bus is broken.","School starts later."],"1a":["Eco Club: We're going to collect paper on Friday. Bring clean cardboard too, but take batteries to the special collection box near the office. The event finishes at four.","Where should batteries go?","In the special box near the office.","With the paper.","In the garden.","What can you bring to the paper collection?","Clean cardboard.","Used batteries.","Glass bottles."],"1b":["Hi Ella! Our 3D printer is working again. Tomorrow we're going to print a replacement part for the school robot. It will save money because we won't need to buy a new robot.","What will they print?","A replacement part.","A new phone.","A whole school robot.","Why will this save money?","They won't have to buy a new robot.","Printing is always free.","They will sell the school."],"1c":["Hi Max! We're going to visit Grandma on Saturday. We've already bought the train tickets. I think we'll arrive at noon, but I'll call you if the train is late.","What is already arranged?","The train tickets.","The weather.","The arrival time for certain.","What will the writer do if the train is late?","Call Max.","Buy a robot.","Cancel the visit immediately."]};
+const competencyListening20261210={"hello":[0,"Hogyan jár általában iskolába?","Gyalog.","Biciklivel.","Busszal."],"1a":[1,"Mennyi ideig tart a program?","Két órán át.","Egy órán át.","Négy órán át."],"1b":[1,"Mi az előnye a repülő autóknak a beszélő szerint?","Időt takarítanak meg.","Olcsók lesznek.","Nem kell hozzájuk energia."],"1c":[0,"Mit szeretne maga csinálni a beszélő?","Vacsorát főzni.","Mosogatni.","Bevásárolni."]};
+function competenceReading(l){
+ const r=competencyContexts20261210[l.id];if(!r)return [];
+ const context=r[0];return [r.slice(1,5),r.slice(5,9)].map((q,i)=>choices(q,{context,lessonId:l.id,competencyKind:'reading',hint:i?'Keresd a két összefüggő információt a szövegben.':'Keresd meg a kérdéshez tartozó kulcsszót.'}));
+}
+function competenceListening(l){
+ const r=competencyListening20261210[l.id];if(!r||!l.listen[r[0]])return [];
+ return [choices(r.slice(1),{audio:r[0],transcript:l.listen[r[0]][0],lessonId:l.id,competencyKind:'listening',hint:'A teljes üzenetet hallgasd meg, ne csak egy szót.'})];
+}
+
 activate();
 
