@@ -383,7 +383,7 @@ function introduction() {
 }
 function advanceRound(r){if(r.closed||!r.solved||r.index>=r.items.length)return false;r.index++;r.attempts=0;r.solved=false;return true;}
 function roundEvaluation(r){const max=r.items.length,done=Math.min(max,r.index+(r.solved?1:0)),pct=max?100*r.first/max:0;const bounds=r.bounds||[0,40,60,75,90];let grade=1;for(let i=1;i<bounds.length;i++)if(pct>=bounds[i])grade=i+1;return {max,done,pct,grade,reason:'Elérte a '+bounds[grade-1]+'%-os határt'+(grade<5?', a következő jegyhez '+bounds[grade]+'% kell.':'.')};}
-function roundStatus(r){const e=roundEvaluation(r);return 'Pont: '+r.first+'/'+e.max+' · '+e.pct.toFixed(1)+'% · Teljesítve: '+e.done+'/'+e.max+ ' ('+(e.max?Math.round(100*e.done/e.max):0)+'%) · Jegyjavaslat: '+e.grade+' ('+e.reason+') · Oldalelhagyás: '+(r.leaves||0);}
+function roundStatus(r){const e=roundEvaluation(r);return 'Pont: '+r.first+'/'+e.max+' · '+e.pct.toFixed(1)+'% · Teljesítve: '+e.done+'/'+e.max+ ' ('+(e.max?Math.round(100*e.done/e.max):0)+'%) · '+(r.unheard?'Hangértési hiány: nincs érvényes jegyjavaslat ('+r.unheard+' feladat)': 'Jegyjavaslat: '+e.grade+' ('+e.reason+')')+' · Oldalelhagyás: '+(r.leaves||0);}
 const roundKey=()=> 'angolapp8.round.v1.'+current().id+'.'+tab+'.'+level;
 function saveRound(){if(round&&round.key)try{sessionStorage.setItem(round.key,JSON.stringify(round))}catch{}}
 function restoreRound(){try{const r=JSON.parse(sessionStorage.getItem(roundKey()));return r&&r.key===roundKey()&&Array.isArray(r.items)&&r.items.length&&Number.isInteger(r.index)&&r.index>=0&&r.index<=r.items.length?r:null}catch{return null}}
@@ -419,6 +419,7 @@ function show() {
     const bar=node('div',undefined,'reader-tools');
     const note=node('p','Hallgasd végig a hangot, utána válaszolhatsz.','note');
     bar.append(listenButton('listen',q.audio,q.audio,'▶ Meghallgatás','Hangrészlet meghallgatása',q.lessonId,()=>{heard=true;if(!round.solved)box.querySelectorAll('button').forEach(b=>b.disabled=false);note.textContent='Most válaszolhatsz.'}),speedSwitch());bar.append(note);
+    const skip=button('Hanghiba – tovább nem értékelhetőként',()=>{if(round.solved||heard||!confirm('A hallásértési feladat nem lesz értékelhető, így a körhöz nem adunk jegyjavaslatot. Tovább?'))return;stopAudio();round.unheard=(round.unheard||0)+1;round.solved=true;saveRound();if(advanceRound(round)){saveRound();show()}});skip.disabled=!!round.solved;bar.append(skip);
     content.append(bar);
   }
   if(q.wordAudio!==undefined){
@@ -473,12 +474,12 @@ function finish() {
   else if(pct>=70)content.append(node('p','Ügyes munka! A hibás feladatok ismétlésével még jobb lehetsz.','note'));
   else content.append(node('p','Minden gyakorlással fejlődsz. Próbáld meg újra a hibás feladatokat!','note'));
   if(round.fixed)content.append(node('p','Újabb próbálkozással megoldva: '+round.fixed+'.'));
-  if(tab===7 && !round.review) {
+  if(tab===7 && !round.review && !round.unheard) {
     const best=load('best',{}),key=current().id+'-'+level;best[key]=Math.max(best[key]??0,pct);
     save('best',best);
     content.append(node('p','Ezen az eszközön a legjobbad: '+best[key]+'%','note'));
   }
-  if(!round.review&&roundEvaluation(round).done===total&&round.first/total>=.75){
+  if(!round.review&&!round.unheard&&roundEvaluation(round).done===total&&round.first/total>=.75){
     const extra=detail('Extra – önálló kommunikáció (0–4 külön pont)',content);extra.open=true;
     extra.append(node('p','Írj négy összefüggő angol mondatot a lecke témájához kapcsolódó új élethelyzetről. Legyen benne kérdés, válasz és indoklás. Használj legalább két tanult kifejezést.'),node('p','Tanári kézi értékelés: 1 pont érthető helyzet, 1 pont kérdés és válasz, 1 pont indoklás, 1 pont két helyesen használt tanult kifejezés. Az alapjegy változatlan.'));
     const a=node('textarea');a.value=round.extraAnswer||'';const m=node('select');for(let i=0;i<=4;i++){const o=node('option',String(i));o.value=String(i);m.append(o)}m.value=String(round.extraMark||0);const status=node('p','Extra: '+m.value+'/4 – helyi, nem hitelesített tanári pont');
