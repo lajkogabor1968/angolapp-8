@@ -383,11 +383,15 @@ function introduction() {
 }
 function advanceRound(r){if(r.closed||!r.solved||r.index>=r.items.length)return false;r.index++;r.attempts=0;r.solved=false;return true;}
 function roundEvaluation(r){const max=r.items.length,done=Math.min(max,r.index+(r.solved?1:0)),pct=max?100*r.first/max:0;const bounds=r.bounds||[0,40,60,75,90];let grade=1;for(let i=1;i<bounds.length;i++)if(pct>=bounds[i])grade=i+1;return {max,done,pct,grade,reason:'Elérte a '+bounds[grade-1]+'%-os határt'+(grade<5?', a következő jegyhez '+bounds[grade]+'% kell.':'.')};}
-function roundStatus(r){const e=roundEvaluation(r);return 'Pont: '+r.first+'/'+e.max+' · '+e.pct.toFixed(1)+'% · Teljesítve: '+e.done+'/'+e.max+ ' ('+(e.max?Math.round(100*e.done/e.max):0)+'%) · '+(r.unheard?'Hangértési hiány: nincs érvényes jegyjavaslat ('+r.unheard+' feladat)': 'Jegyjavaslat: '+e.grade+' ('+e.reason+')')+' · Oldalelhagyás: '+(r.leaves||0);}
+function roundStatus(r,showResult=false){
+  const e=roundEvaluation(r),progress='Pont: '+r.first+'/'+e.max+' · Teljesítve: '+e.done+'/'+e.max;
+  if(!showResult)return progress;
+  return progress+' ('+(e.max?Math.round(100*e.done/e.max):0)+'%) · '+e.pct.toFixed(1)+'% · '+(r.unheard?'Hangértési hiány: nincs érvényes jegyjavaslat ('+r.unheard+' feladat)':'Jegyjavaslat: '+e.grade+' ('+e.reason+')')+' · Oldalelhagyás: '+(r.leaves||0);
+}
 const roundKey=()=> 'angolapp8.round.v1.'+current().id+'.'+tab+'.'+level;
 function saveRound(){if(round&&round.key)try{sessionStorage.setItem(round.key,JSON.stringify(round))}catch{}}
 function restoreRound(){try{const r=JSON.parse(sessionStorage.getItem(roundKey()));return r&&r.key===roundKey()&&Array.isArray(r.items)&&r.items.length&&Number.isInteger(r.index)&&r.index>=0&&r.index<=r.items.length?r:null}catch{return null}}
-document.addEventListener('visibilitychange',()=>{if(round&&!round.closed&&round.index<round.items.length&&document.hidden){round.leaves=(round.leaves||0)+1;saveRound();const p=el('round-live');if(p)p.textContent=roundStatus(round)}});
+document.addEventListener('visibilitychange',()=>{if(round&&!round.closed&&round.index<round.items.length&&document.hidden){round.leaves=(round.leaves||0)+1;saveRound();}});
 function validBounds(a){return a.length===5&&a[0]===0&&a.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=100&&(!i||v>a[i-1]));}
 function teacherBounds(){const a=load('classworkBounds',[0,40,60,75,90]);return validBounds(a)?a:[0,40,60,75,90]}
 function archiveRound(r){if(!r||!r.key)return;try{const k=r.key+'.archive',a=JSON.parse(sessionStorage.getItem(k)||'[]');a.push(r);sessionStorage.setItem(k,JSON.stringify(a.slice(-20)))}catch{}}
@@ -419,7 +423,7 @@ function show() {
     const bar=node('div',undefined,'reader-tools');
     const note=node('p','Hallgasd végig a hangot, utána válaszolhatsz.','note');
     bar.append(listenButton('listen',q.audio,q.audio,'▶ Meghallgatás','Hangrészlet meghallgatása',q.lessonId,()=>{heard=true;if(!round.solved)box.querySelectorAll('button').forEach(b=>b.disabled=false);note.textContent='Most válaszolhatsz.'}),speedSwitch());bar.append(note);
-    const skip=button('Hanghiba – tovább nem értékelhetőként',()=>{if(round.solved||heard||!confirm('A hallásértési feladat nem lesz értékelhető, így a körhöz nem adunk jegyjavaslatot. Tovább?'))return;stopAudio();round.unheard=(round.unheard||0)+1;round.solved=true;saveRound();if(advanceRound(round)){saveRound();show()}});skip.disabled=!!round.solved;bar.append(skip);
+    const skip=button('Hanghiba – tovább nem értékelhetőként',()=>{if(round.solved||heard||!confirm('A hallásértési feladat nem lesz értékelhető. Tovább?'))return;stopAudio();round.unheard=(round.unheard||0)+1;round.solved=true;saveRound();if(advanceRound(round)){saveRound();show()}});skip.disabled=!!round.solved;bar.append(skip);
     content.append(bar);
   }
   if(q.wordAudio!==undefined){
@@ -469,7 +473,7 @@ function finish() {
   const total=round.items.length,pct=total?Math.round(round.first/total*100):0;
   content.append(node('h3',round.review?'Javítógyakorlás eredménye':'Eredmény'),
     node('p',pct+'% · '+round.first+' / '+total+' elsőre helyes válasz.','question'));
-  content.append(node('p',roundStatus(round),'note'),node('p','Helyi eredmény – mutasd meg a tanárodnak. A végleges jegyet a tanár adja.','note'));
+  content.append(node('p',roundStatus(round,true),'note'),node('p','Helyi eredmény – mutasd meg a tanárodnak. A végleges jegyet a tanár adja.','note'));
   if(pct===100)content.append(node('p','Gratulálok! Minden feladatot elsőre megoldottál.','success'));
   else if(pct>=70)content.append(node('p','Ügyes munka! A hibás feladatok ismétlésével még jobb lehetsz.','note'));
   else content.append(node('p','Minden gyakorlással fejlődsz. Próbáld meg újra a hibás feladatokat!','note'));
