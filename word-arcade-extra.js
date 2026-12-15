@@ -251,3 +251,261 @@ window.wordArcadeExtra = [
     ]
   }
 ];
+
+// Lesson-linked supplementary practice words, distinct from the original textbook list.
+window.wordArcadeSupplement = {
+  "hello": [
+    [
+      "play chess",
+      "sakkozik",
+      "pléj csesz"
+    ],
+    [
+      "go hiking",
+      "túrázni megy",
+      "góu hájking"
+    ],
+    [
+      "free time activity",
+      "szabadidős tevékenység",
+      "frí tájm ektiviti"
+    ],
+    [
+      "interesting",
+      "érdekes",
+      "intröszting"
+    ]
+  ],
+  "1a": [
+    [
+      "cardboard",
+      "kartonpapír",
+      "kád bód"
+    ],
+    [
+      "food waste",
+      "élelmiszer-hulladék",
+      "fúd vészt"
+    ],
+    [
+      "empty bottle",
+      "üres palack",
+      "empti botöl"
+    ],
+    [
+      "old newspaper",
+      "régi újság",
+      "óuld njúzpéjpö"
+    ],
+    [
+      "collect",
+      "összegyűjt",
+      "kölekt"
+    ],
+    [
+      "sort waste",
+      "szétválogatja a hulladékot",
+      "szót vészt"
+    ],
+    [
+      "reuse",
+      "újra felhasznál",
+      "ríjúz"
+    ],
+    [
+      "recycling centre",
+      "újrahasznosító központ",
+      "ríszájkling szentö"
+    ]
+  ],
+  "1b": [
+    [
+      "robot",
+      "robot",
+      "róubot"
+    ],
+    [
+      "driverless car",
+      "vezető nélküli autó",
+      "drájvölösz ká"
+    ],
+    [
+      "screen",
+      "képernyő",
+      "szkrín"
+    ],
+    [
+      "print",
+      "nyomtat",
+      "print"
+    ],
+    [
+      "design",
+      "tervez",
+      "dizájn"
+    ],
+    [
+      "useful",
+      "hasznos",
+      "júszföl"
+    ]
+  ],
+  "1c": [
+    [
+      "ocean",
+      "óceán",
+      "óusön"
+    ],
+    [
+      "sea level",
+      "tengerszint",
+      "szí levöl"
+    ],
+    [
+      "fresh water",
+      "édesvíz",
+      "fres vótö"
+    ],
+    [
+      "oxygen",
+      "oxigén",
+      "okszidzsön"
+    ],
+    [
+      "clean air",
+      "tiszta levegő",
+      "klín eö"
+    ],
+    [
+      "solar energy",
+      "napenergia",
+      "szóulö enödzsi"
+    ],
+    [
+      "future city",
+      "jövőbeli város",
+      "fjúcsö sziti"
+    ]
+  ],
+  "1d": [
+    [
+      "driver",
+      "járművezető",
+      "drájvö"
+    ],
+    [
+      "train",
+      "vonat",
+      "tréjn"
+    ],
+    [
+      "travel",
+      "utazik",
+      "trevöl"
+    ],
+    [
+      "robot",
+      "robot",
+      "róubot"
+    ],
+    [
+      "tall building",
+      "magas épület",
+      "tól bilding"
+    ],
+    [
+      "fly",
+      "repül",
+      "fláj"
+    ],
+    [
+      "prediction",
+      "jóslat",
+      "pridiksön"
+    ],
+    [
+      "cook",
+      "főz",
+      "kuk"
+    ]
+  ],
+  "2b": [
+    [
+      "save water",
+      "vizet takarít meg",
+      "szév vótö"
+    ],
+    [
+      "pick up litter",
+      "felszedi az eldobált szemetet",
+      "pik áp litö"
+    ],
+    [
+      "ride a bike",
+      "kerékpározik",
+      "rájd ö bájk"
+    ],
+    [
+      "walk to school",
+      "gyalog megy iskolába",
+      "vók tö szkúl"
+    ],
+    [
+      "paper cup",
+      "papírpohár",
+      "péjpö káp"
+    ],
+    [
+      "plastic bag",
+      "műanyag zacskó",
+      "plasztik beg"
+    ],
+    [
+      "fuel",
+      "üzemanyag",
+      "fjúöl"
+    ],
+    [
+      "protect the environment",
+      "védi a környezetet",
+      "prötekt di invájrönmönt"
+    ],
+    [
+      "clean up",
+      "kitakarít",
+      "klín áp"
+    ],
+    [
+      "climate change",
+      "éghajlatváltozás",
+      "klájmöt cséjndzs"
+    ],
+    [
+      "bring a jar",
+      "befőttesüveget hoz",
+      "bring ö dzsá"
+    ]
+  ],
+  "conditional2": [
+    [
+      "dream",
+      "álom",
+      "drím"
+    ],
+    [
+      "money",
+      "pénz",
+      "máni"
+    ],
+    [
+      "advice",
+      "tanács",
+      "ödvájsz"
+    ],
+    [
+      "imagine",
+      "elképzel",
+      "imedzsin"
+    ]
+  ]
+};
