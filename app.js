@@ -212,28 +212,28 @@ function wordRound(mode=vocabMode){
   return shuffled(ids).slice(0,limit).map(i=>wordQuestion(i,mode==='hard'?'mixed':mode,lesson));
 }
 function flashcards(){
-  stopAudio();content.replaceChildren();
   const lesson=current(),ids=shuffled(lesson.vocab.map((_,i)=>i)),hard=difficultWords(),learned=load('learned',{});
   let index=0,reverse=false,known=0;
   function draw(){
-    stopAudio();content.replaceChildren();
-    content.append(node('h3','Szókártyák'),button('Vissza a szókincshez',activate));
-    if(index>=ids.length){content.append(node('p','Végignézted az összes kártyát! '+known+' szót már tudsz.','success'),button('Új kör',flashcards,'primary'),button('Szóteszt indítása',()=>{vocabMode='mixed';startRound(wordRound());},'primary'));return;}
-    const i=ids[index],[en,hu,phon]=lesson.vocab[i],key=vocabKey(lesson,i);
-    const meter=node('progress');meter.max=ids.length;meter.value=index;meter.setAttribute('aria-label','Szókártyák haladása');content.append(node('p',(index+1)+' / '+ids.length),meter);
-    const switcher=button(reverse?'Magyar → angol':'Angol → magyar',()=>{reverse=!reverse;draw();});content.append(switcher);
-    const card=node('div',undefined,'panel');
-    card.append(reverse?node('p',hu,'question'):english('p',en,'question'));
-    if(!reverse)card.append(listenButton('vocab',i,i,'▶ Meghallgatás','Szó meghallgatása',lesson.id),speedSwitch());
-    const reveal=button('Mutasd a megoldást',()=>{
-      reveal.remove();
-      card.append(reverse?english('p',en,'question'):node('p',hu,'question'));if(phon){const box=node('div',undefined,'flashcard-pronunciation');box.lang='hu';box.style.cssText='display:block;width:fit-content;max-width:100%;margin:12px 0;padding:10px 16px;border:1px solid #d5bd71;border-radius:10px;background:#fff2c7;color:#473507';const label=node('small','Kiejtési segítség (magyar betűkkel)');label.style.cssText='display:block;font-weight:600;margin-bottom:4px';const value=node('div',phon);value.style.cssText='font-size:1.1rem;font-weight:500;overflow-wrap:anywhere';box.append(label,value);card.append(box)};
-      if(reverse)card.append(listenButton('vocab',i,i,'▶ Meghallgatás','Szó meghallgatása',lesson.id),speedSwitch());
-      const bar=node('div',undefined,'actions');
-      function next(ok){learned[key]=ok;hard[key]=!ok;save('learned',learned);save('vocabDifficult',hard);if(ok)known++;index++;draw();}
-      bar.append(button('Még gyakorlom',()=>next(false)),button('Tudom',()=>next(true),'primary'));card.append(bar);
-    },'primary');card.append(reveal);content.append(card);
-  }draw();
+    stopAudio();content.replaceChildren(node('h3','Szókártyák'),button('Vissza a szókincshez',activate));
+    if(index>=ids.length){content.append(node('p','Végignézted az összes kártyát! '+known+' szót már tudsz.','success'),button('Új kör',flashcards,'primary'),button('Szóteszt indítása',()=>{vocabMode='mixed';startRound(wordRound())},'primary'));return}
+    const i=ids[index],[en,hu,phon]=lesson.vocab[i],key=vocabKey(lesson,i),meter=node('progress');meter.max=ids.length;meter.value=index;meter.setAttribute('aria-label','Szókártyák haladása');
+    content.append(node('p',(index+1)+' / '+ids.length),meter,button(reverse?'Magyar → angol':'Angol → magyar',()=>{reverse=!reverse;draw()}));
+    const card=node('div',undefined,'panel'),bar=node('div',undefined,'actions');let flipped=false;
+    function next(ok){learned[key]=ok;hard[key]=!ok;save('learned',learned);save('vocabDifficult',hard);if(ok)known++;index++;draw()}
+    const no=button('Még gyakorlom',()=>next(false)),yes=button('Tudom',()=>next(true),'primary');bar.append(no,yes);
+    function renderFace(){
+      card.replaceChildren();const englishSide=reverse?flipped:!flipped;
+      card.append(englishSide?english('p',en,'question'):node('p',hu,'question'));
+      if(englishSide){
+        if(phon){const box=node('div',undefined,'flashcard-pronunciation');box.lang='hu';box.style.cssText='display:block;width:fit-content;max-width:100%;margin:12px 0;padding:10px 16px;border:1px solid #d5bd71;border-radius:10px;background:#fff2c7;color:#473507';const label=node('small','Kiejtési segítség (magyar betűkkel)');label.style.cssText='display:block;font-weight:600;margin-bottom:4px';const value=node('div',phon);value.style.cssText='font-size:1.1rem;font-weight:500;overflow-wrap:anywhere';box.append(label,value);card.append(box)}
+        card.append(listenButton('vocab',i,i,'▶ Meghallgatás','Szó meghallgatása',lesson.id),speedSwitch());
+      }
+      card.append(button(flipped?'Visszafordítás':'Mutasd a megoldást',()=>{stopAudio();flipped=!flipped;renderFace()},'primary'));
+      no.disabled=yes.disabled=!flipped;if(flipped)card.append(bar);
+    }
+    renderFace();content.append(card);
+  }draw()
 }
 function vocabulary() {
   audioHeading('Szókincs');
