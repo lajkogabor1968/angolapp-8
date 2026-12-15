@@ -227,7 +227,7 @@ function flashcards(){
     if(!reverse)card.append(listenButton('vocab',i,i,'▶ Meghallgatás','Szó meghallgatása',lesson.id),speedSwitch());
     const reveal=button('Mutasd a megoldást',()=>{
       reveal.remove();
-      card.append(reverse?english('p',en,'question'):node('p',hu,'question'),node('p','Kiejtés: '+phon,'phon'));
+      card.append(reverse?english('p',en,'question'):node('p',hu,'question'));if(phon){const box=node('div',undefined,'flashcard-pronunciation');box.lang='hu';box.style.cssText='display:block;width:fit-content;max-width:100%;margin:12px 0;padding:10px 16px;border:1px solid #d5bd71;border-radius:10px;background:#fff2c7;color:#473507';const label=node('small','Kiejtési segítség (magyar betűkkel)');label.style.cssText='display:block;font-weight:600;margin-bottom:4px';const value=node('div',phon);value.style.cssText='font-size:1.1rem;font-weight:500;overflow-wrap:anywhere';box.append(label,value);card.append(box)};
       if(reverse)card.append(listenButton('vocab',i,i,'▶ Meghallgatás','Szó meghallgatása',lesson.id),speedSwitch());
       const bar=node('div',undefined,'actions');
       function next(ok){learned[key]=ok;hard[key]=!ok;save('learned',learned);save('vocabDifficult',hard);if(ok)known++;index++;draw();}
