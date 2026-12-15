@@ -165,7 +165,7 @@ function audioHeading(title) {
   const h=node('div',undefined,'audio-heading');h.append(node('h3',title),speedSwitch());
   content.append(h);
 }
-function reading() {
+function reading() {const arcade=node('a','🕹️ Word Arcade – szókártyák és 7 játékmód');arcade.href='word-arcade.html?lecke='+encodeURIComponent(current().id)+'&mode='+encodeURIComponent(level);arcade.style.cssText='display:block;padding:14px;background:#14596a;color:white;border-radius:12px;font-weight:bold;margin:8px 0';content.append(arcade);
   audioHeading('Olvasmány');
   if (level==='sni') {readingRows(content,'short');readingRows(detail('Hosszabb olvasmány',content),'reading');}
   else readingRows(content,'reading');
@@ -240,7 +240,7 @@ function vocabulary() {
   const panel=node('div',undefined,'panel');
   panel.append(node('h4','Szótanulás és szótesztek'),node('p','Válassz gyakorlási módot! Minden feladat után azonnali visszajelzést kapsz.'));
   const tools=node('div',undefined,'actions');
-  tools.append(button('Szókártyák',flashcards,'primary'));
+  tools.append(button('Szókártyák',flashcards,'primary'));const arcade=node('a','🕹️ Word Arcade – szókártyák és 7 játékmód');arcade.href='word-arcade.html?lecke='+encodeURIComponent(current().id)+'&mode='+encodeURIComponent(level);arcade.style.cssText='display:block;padding:14px;background:#14596a;color:white;border-radius:12px;font-weight:bold;margin:8px 0';content.append(arcade);
   const modes=[['enhu','Angol → magyar'],['huen','Magyar → angol'],['listen','Hallás utáni szófelismerés'],['write',level==='sni'?'Angol szó kiválasztása':'Angol szó beírása'],['mixed','Vegyes szóteszt']];
   modes.forEach(([mode,label])=>tools.append(button(label,()=>{vocabMode=mode;startRound(wordRound(mode));})));
   const hardCount=current().vocab.filter((_,i)=>difficultWords()[vocabKey(current(),i)]).length;
