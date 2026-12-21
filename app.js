@@ -131,7 +131,7 @@ function activate() {
   else if(tab===9)wb8Home();
   else introduction();
   const saved=restoreRound();if(saved)content.prepend(button(saved.closed||saved.index>=saved.items.length?'Korábbi eredmény megnyitása':'Korábbi kör folytatása',()=>{round=saved;show()},'primary'));
-  const settings=detail('Tanári ponthatárok – helyi beállítás',content);const field=node('input');field.value=teacherBounds().slice(1).join(',');field.setAttribute('aria-label','Ponthatárok százalékban');settings.append(field,button('Mentés a következő körhöz',()=>{const a=[0,...field.value.split(',').map(x=>x.trim()?Number(x):NaN)];if(!validBounds(a)){alert('Négy növekvő százalékértéket adj meg.');return}save('classworkBounds',a);alert('Mentve a következő körhöz.')}));
+  // A nyilvános gyakorlófelületen a ponthatárok nem szerkeszthetők.
 }
 function studyTranslation(parent,hu) {
   if(!hu)return;
@@ -393,7 +393,7 @@ function saveRound(){if(round&&round.key)try{sessionStorage.setItem(round.key,JS
 function restoreRound(){try{const r=JSON.parse(sessionStorage.getItem(roundKey()));return r&&r.key===roundKey()&&Array.isArray(r.items)&&r.items.length&&Number.isInteger(r.index)&&r.index>=0&&r.index<=r.items.length?r:null}catch{return null}}
 document.addEventListener('visibilitychange',()=>{if(round&&!round.closed&&round.index<round.items.length&&document.hidden){round.leaves=(round.leaves||0)+1;saveRound();}});
 function validBounds(a){return a.length===5&&a[0]===0&&a.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=100&&(!i||v>a[i-1]));}
-function teacherBounds(){const a=load('classworkBounds',[0,40,60,75,90]);return validBounds(a)?a:[0,40,60,75,90]}
+function teacherBounds(){return [0,40,60,75,90]}
 function archiveRound(r){if(!r||!r.key)return;try{const k=r.key+'.archive',a=JSON.parse(sessionStorage.getItem(k)||'[]');a.push(r);sessionStorage.setItem(k,JSON.stringify(a.slice(-20)))}catch{}}
 function startRound(items,review=false) {
   if(!items.length)return;
